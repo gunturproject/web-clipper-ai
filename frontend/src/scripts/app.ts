@@ -223,8 +223,8 @@ function injectStyles() {
 }
 
 async function boot() {
-  initClientHardening();
   injectStyles();
+  initClientHardening();
   bindEvents();
   await loadHealth();
   await Promise.all([loadClips(), loadRules()]).catch((e) => setMsg(e instanceof Error ? e.message : 'Gagal memuat data'));
