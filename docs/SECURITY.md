@@ -1,33 +1,22 @@
-# Security Model
+# Security Notes
 
-> Catatan: perlindungan "anti-devtools/anti-debug/anti-tamper" di frontend adalah **deterrent** dan bisa dilewati user yang kontrol browser-nya. Keamanan nyata ditegakkan di backend.
+## Implemented
 
-## Backend (Rust) - enforcement
+- **Rust backend security controls**: input validation/sanitization, parameterized SQLx queries, WAF patterns, body limits, timeout, CORS allowlist, rate limiting, security headers, SSRF protections, anti-spoof/proxy-header hardening.
+- **Admin control**: `/api/admin/login` issues short-lived bearer session (hashed in DB). Admin endpoints require bearer token. Admin can only list/delete secret metadata.
+- **Encrypted API key storage**: `/api/secrets` stores user-submitted API keys encrypted at rest.
+  - Master key from `MASTER_KEY` (32 bytes, hex/base64).
+  - Per-record HKDF-SHA256 derived key (random salt, AAD includes record/provider).
+  - AES-256-GCM authenticated encryption (random nonce).
+  - DB stores ciphertext, fingerprint, last4, metadata only.
+- **No plaintext secret exposure**: admin list endpoint never returns ciphertext or plaintext; UI shows metadata only.
+- **Password hashing**: admin password uses Argon2 hash.
 
-- **Input validation & sanitization**: batas panjang, filter karakter kontrol, deteksi pola payload mencurigakan, sanitasi HTML ke teks.
-- **WAF ringan**: inspeksi path/query/body untuk pola SQLi/XSS/path traversal/command injection umum; blokir content-type tidak valid.
-- **Anti SQLi**: semua query DB menggunakan parameterized queries (`sqlx` bind), bukan string concatenation.
-- **SSRF protection**: hanya `http/https`, blokir localhost/private/internal/metadata IP, resolve DNS dan tolak IP privat; re-check redirect final URL.
-- **Rate limiting / anti-DDoS-DoS dasar**: `tower_governor` per-IP + timeout request + body size limit.
-- **Anti bot/scanner dasar**: blokir UA scanner umum pada write path, validasi header dasar. (Untuk produksi, tambahkan CAPTCHA/WAF edge seperti Cloudflare/Turnstile).
-- **Anti spoof IP / anti proxy header spoofing**: jika peer bukan `TRUSTED_PROXIES`, request dengan header forwarding/proxy (`X-Forwarded-For`, `Forwarded`, `Via`, dll) ditolak. IP client privat/lokal juga bisa diblokir di edge publik.
-- **Trusted proxy mode**: saat di belakang reverse proxy tepercaya, set `TRUSTED_PROXIES` agar backend hanya menerima forwarded headers dari proxy tersebut.
-- **Auth opsional**: `APP_API_KEY` via header `X-API-Key` untuk endpoint tulis (constant-time compare hash).
-- **Security headers**: CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP/CORP, HSTS.
-- **Safe fetch**: timeout, redirect limit, content-type allowlist, max response size.
+## Important production caveats
 
-## Frontend (Astro) - deterrents
-
-- Anti-devtools: deteksi ukuran window, disable context menu/shortcut umum.
-- Anti-debug: debugger trap periodik (production only).
-- Anti-tamper: deteksi iframe embedding, sinyal global hook; UI dibatasi saat devtools terdeteksi.
-- Output escaping: render konten clip dengan escaping untuk mengurangi XSS di UI.
-
-## Hardening produksi yang direkomendasikan
-
-- Jalankan di balik reverse proxy/WAF (Cloudflare, Nginx ModSecurity, rate limit L7).
-- Tambahkan CAPTCHA/Turnstile untuk endpoint tulis publik.
-- Gunakan secret manager untuk API keys.
-- Aktifkan HTTPS end-to-end dan HSTS di edge.
-- Logging/audit terpusat + alerting.
-- Backup DB dan rotasi key.
+- **Vercel cannot run the Rust Axum server** as a long-running backend. Deploy backend to a secure server/VPS/container platform.
+- **SQLite is local-file storage**. For production, use managed encrypted disk/backups and strict host access; consider Postgres + KMS for stronger key management.
+- **MASTER_KEY protection is critical**. Store it only in backend env/secret manager; never in frontend/Vercel public env, never in git.
+- **Admin/Vercel access**: Vercel/project admins and server admins can still access deployed environment/config if granted. Encryption at rest protects DB contents from casual DB reads, but a fully compromised backend runtime with MASTER_KEY can decrypt. For stronger guarantees use external KMS/HSM, envelope encryption, and split trust.
+- **Client-side anti-devtools/anti-console** are deterrents only, not real security.
+- Rotate exposed tokens/keys immediately.

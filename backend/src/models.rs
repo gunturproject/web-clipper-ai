@@ -145,3 +145,51 @@ pub fn now_iso() -> String {
 pub fn _parse_dt(s: &str) -> Option<DateTime<Utc>> {
     DateTime::parse_from_rfc3339(s).ok().map(|d| d.with_timezone(&Utc))
 }
+
+#[derive(Debug, Deserialize)]
+pub struct SecretCreateInput {
+    pub provider: String,
+    pub name: Option<String>,
+    pub secret: String,
+    pub owner_hint: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SecretDto {
+    pub id: String,
+    pub owner_hint: String,
+    pub provider: String,
+    pub name: String,
+    pub fingerprint: String,
+    pub last4: String,
+    pub created_at: String,
+    pub updated_at: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct AdminLoginInput {
+    pub username: String,
+    pub password: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct AdminLoginResp {
+    pub token: String,
+    pub expires_at: String,
+}
+
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct AdminUser {
+    pub id: String,
+    pub username: String,
+    pub password_hash: String,
+    pub created_at: String,
+}
+
+#[derive(Debug, Serialize, sqlx::FromRow)]
+pub struct AdminSession {
+    pub token_hash: String,
+    pub user_id: String,
+    pub expires_at: String,
+    pub created_at: String,
+}

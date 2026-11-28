@@ -32,16 +32,17 @@ struct ErrBody { error: String }
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let (status, msg) = match &self {
-            AppError::BadRequest(m) => (StatusCode::BAD_REQUEST, m.clone()),
+            // Avoid leaking internal details to clients; log server-side in real deployments.
+            AppError::BadRequest(_) => (StatusCode::BAD_REQUEST, "bad request".into()),
             AppError::Unauthorized => (StatusCode::UNAUTHORIZED, "unauthorized".into()),
             AppError::NotFound => (StatusCode::NOT_FOUND, "not found".into()),
-            AppError::Forbidden(m) => (StatusCode::FORBIDDEN, m.clone()),
+            AppError::Forbidden(_) => (StatusCode::FORBIDDEN, "forbidden".into()),
             AppError::RateLimited => (StatusCode::TOO_MANY_REQUESTS, "too many requests".into()),
-            AppError::Upstream(m) => (StatusCode::BAD_GATEWAY, m.clone()),
-            AppError::Sqlx(_) => (StatusCode::INTERNAL_SERVER_ERROR, "database error".into()),
-            AppError::Reqwest(_) => (StatusCode::BAD_GATEWAY, "upstream request failed".into()),
+            AppError::Upstream(_) => (StatusCode::BAD_GATEWAY, "upstream error".into()),
+            AppError::Sqlx(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal error".into()),
+            AppError::Reqwest(_) => (StatusCode::BAD_GATEWAY, "upstream error".into()),
             AppError::Url(_) => (StatusCode::BAD_REQUEST, "invalid url".into()),
-            AppError::Anyhow(m) => (StatusCode::INTERNAL_SERVER_ERROR, m.clone()),
+            AppError::Anyhow(_) => (StatusCode::INTERNAL_SERVER_ERROR, "internal error".into()),
         };
         (status, Json(ErrBody { error: msg })).into_response()
     }

@@ -12,7 +12,7 @@ pub struct HealthResp {
 #[derive(Serialize)]
 struct Providers { openai: bool, gemini: bool }
 #[derive(Serialize)]
-struct SecurityInfo { rate_limit: bool, ssrf_protection: bool, api_key_required_for_writes: bool }
+struct SecurityInfo { rate_limit: bool, ssrf_protection: bool, api_key_required_for_writes: bool, encrypted_secret_storage: bool }
 
 pub async fn health(State(state): State<AppState>) -> Json<HealthResp> {
     Json(HealthResp {
@@ -22,6 +22,7 @@ pub async fn health(State(state): State<AppState>) -> Json<HealthResp> {
             rate_limit: true,
             ssrf_protection: true,
             api_key_required_for_writes: state.cfg.app_api_key.is_some(),
+            encrypted_secret_storage: state.cfg.master_key.is_some(),
         },
     })
 }

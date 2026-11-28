@@ -16,6 +16,7 @@ import Base from '../layouts/Base.astro';
     </div>
     <div class="header-actions">
       <button id="themeBtn" class="btn" title="Ganti tema">Tema</button>
+      <a class="btn" href="/admin">Admin</a>
       <button id="settingsBtn" class="btn">API Key App</button>
     </div>
   </header>
@@ -106,12 +107,23 @@ import Base from '../layouts/Base.astro';
   <dialog id="settingsDialog" class="settings-dialog glass">
     <form method="dialog" class="grid" style="gap:.8rem; min-width:min(92vw,460px);">
       <h3>Pengaturan Aplikasi</h3>
-      <p class="muted small">Jika backend memakai <code>APP_API_KEY</code>, masukkan key di sini. Disimpan di localStorage browser.</p>
-      <input id="appKeyInput" class="input" placeholder="X-API-Key" />
-      <div style="display:flex; gap:.5rem; justify-content:flex-end;">
-        <button class="btn" value="cancel">Batal</button>
-        <button id="saveKeyBtn" class="btn btn-primary" value="default">Simpan</button>
+      <p class="muted small">Jika backend memakai <code>APP_API_KEY</code>, masukkan key app di sini. Key app disimpan lokal di browser Anda.</p>
+      <input id="appKeyInput" class="input" placeholder="X-API-Key (opsional)" />
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;">
+      <h4 style="margin:0">Simpan API Key AI (terenkripsi)</h4>
+      <p class="muted small">Key AI akan dikirim ke backend dan disimpan terenkripsi berlapis. Admin hanya melihat metadata (provider, last4, fingerprint), bukan isi key.</p>
+      <label class="field"><span>Provider</span>
+        <select id="secretProvider" class="select"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="other">Other</option></select>
+      </label>
+      <label class="field"><span>Label</span><input id="secretName" class="input" placeholder="Contoh: Key utama" /></label>
+      <label class="field"><span>API Key</span><input id="secretValue" class="input" type="password" placeholder="sk-..." autocomplete="off" /></label>
+      <div style="display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn" value="cancel">Tutup</button>
+        <button id="saveKeyBtn" class="btn" value="default">Simpan App Key</button>
+        <button id="saveSecretBtn" class="btn btn-primary" value="default">Simpan ke Database</button>
       </div>
+      <p id="settingsMsg" class="muted small"></p>
     </form>
   </dialog>
 

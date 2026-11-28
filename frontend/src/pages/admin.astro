@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="ClipperAI Admin" noindex={true}>
+  <main class="container admin-shell">
+    <section class="glass panel reveal fx-border">
+      <div class="panel-head">
+        <div>
+          <h1><span class="grad-text">Admin Control</span></h1>
+          <p class="muted">Kelola metadata secret yang terenkripsi. Nilai secret tidak pernah ditampilkan.</p>
+        </div>
+        <a class="btn" href="/">Kembali</a>
+      </div>
+      <form id="adminLoginForm" class="grid" style="gap:.75rem;max-width:520px;">
+        <label class="field"><span>Username</span><input id="adminUser" class="input" autocomplete="username" required /></label>
+        <label class="field"><span>Password</span><input id="adminPass" class="input" type="password" autocomplete="current-password" required /></label>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit">Login</button>
+          <button id="adminLogoutBtn" class="btn" type="button">Logout</button>
+        </div>
+        <p id="adminMsg" class="muted small"></p>
+      </form>
+    </section>
+
+    <section class="glass panel reveal fx-border">
+      <div class="panel-head">
+        <div>
+          <h2>Stored Secrets Metadata</h2>
+          <p class="muted small">Hanya fingerprint, last4, provider, owner hint. Ciphertext tidak pernah dikirim ke client.</p>
+        </div>
+        <button id="refreshSecretsBtn" class="btn">Refresh</button>
+      </div>
+      <div id="secretsList" class="grid" style="gap:.75rem;"></div>
+    </section>
+  </main>
+  <script>
+    import '../scripts/admin.ts';
+  </script>
+</Base>
+
+<style>
+  .admin-shell { padding: 1.2rem 0 2rem; display:grid; gap:1rem; }
+  .panel { padding:1.2rem; border-radius: var(--radius); }
+  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
+  h1,h2 { margin:0; letter-spacing:-.02em; }
+  .field { display:flex; flex-direction:column; gap:.35rem; }
+  .field span { font-size:.8rem; color: var(--muted); }
+  @media (max-width:720px){ .panel-head{flex-direction:column; align-items:stretch;} }
+</style>

@@ -13,7 +13,10 @@ pub fn clean_text(input: &str, max_len: usize, field: &str) -> Result<String, Ap
     if s.chars().count() > max_len {
         return Err(AppError::BadRequest(format!("{field} too long")));
     }
-    if SUSPICIOUS_RE.is_match(&s) {
+    // Only block obvious injection patterns on short metadata fields.
+    // Long-form clip/content fields may legitimately contain code snippets; we store as text and escape on render.
+    let is_metadata = matches!(field, "id" | "url" | "provider" | "name" | "username" | "owner_hint" | "tag" | "title" | "password");
+    if is_metadata && SUSPICIOUS_RE.is_match(&s) {
         return Err(AppError::BadRequest(format!("{field} contains suspicious pattern")));
     }
     Ok(s)

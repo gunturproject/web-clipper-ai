@@ -41,6 +41,10 @@ export const api = {
     provider?: AIProvider | '';
     auto_summarize?: boolean;
   }) => request<{ item: Clip }>('/api/clips', { method: 'POST', body: JSON.stringify(payload) }),
+  createSecret: (payload: { provider: string; name?: string; secret: string; owner_hint?: string }) =>
+    request<{ item: { id: string; provider: string; name: string; fingerprint: string; last4: string; created_at: string } }>(
+      '/api/secrets', { method: 'POST', body: JSON.stringify(payload) }
+    ),
   summarizeClip: (id: string, provider: AIProvider) =>
     request<{ item: Clip }>(`/api/clips/${id}/summarize`, { method: 'POST', body: JSON.stringify({ provider }) }),
   deleteClip: (id: string) => request<{ ok: boolean }>(`/api/clips/${id}`, { method: 'DELETE' }),

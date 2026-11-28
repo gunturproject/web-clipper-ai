@@ -20,10 +20,16 @@ pub async fn require_api_key_for_writes(
     next: Next,
 ) -> Result<Response, AppError> {
     let method = req.method().clone();
+    let path = req.uri().path().to_string();
     let write = matches!(method, Method::POST | Method::PUT | Method::PATCH | Method::DELETE);
     if !write {
         return Ok(next.run(req).await);
     }
+    // Admin auth uses Bearer token and has its own checks.
+    if path.starts_with("/api/admin/") {
+        return Ok(next.run(req).await);
+    }
+    // /api/secrets is a write endpoint; if APP_API_KEY is configured, require it like other writes.
     let Some(expected) = state.cfg.app_api_key.as_ref() else {
         return Ok(next.run(req).await);
     };

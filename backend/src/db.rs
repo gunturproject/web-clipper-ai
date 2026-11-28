@@ -48,6 +48,37 @@ pub async fn migrate(db: &Db) -> Result<(), sqlx::Error> {
             created_at TEXT NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_rules_enabled ON auto_rules(enabled);
+
+        CREATE TABLE IF NOT EXISTS admin_users (
+            id TEXT PRIMARY KEY,
+            username TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        );
+
+        CREATE TABLE IF NOT EXISTS admin_sessions (
+            token_hash TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            expires_at TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY(user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_admin_sessions_expires ON admin_sessions(expires_at);
+
+        CREATE TABLE IF NOT EXISTS user_secrets (
+            id TEXT PRIMARY KEY,
+            owner_hint TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            name TEXT NOT NULL,
+            ciphertext TEXT NOT NULL,
+            key_version INTEGER NOT NULL DEFAULT 1,
+            fingerprint TEXT NOT NULL,
+            last4 TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_user_secrets_created ON user_secrets(created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_user_secrets_provider ON user_secrets(provider);
         "#,
     )
     .execute(db)

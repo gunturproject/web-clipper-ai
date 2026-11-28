@@ -125,12 +125,28 @@ function bindEvents() {
     (($('appKeyInput') as HTMLInputElement | null)!).value = localStorage.getItem('clipper_api_key') || '';
     settingsDialog?.showModal();
   });
+  const settingsMsg = $('settingsMsg');
+  const setSettingsMsg = (t: string, ok=false) => { if (settingsMsg) { settingsMsg.textContent = t; settingsMsg.style.color = ok ? 'var(--primary-2)' : 'var(--muted)'; } };
   $('saveKeyBtn')?.addEventListener('click', (e) => {
     e.preventDefault();
     const v = (($('appKeyInput') as HTMLInputElement | null)?.value || '').trim();
     if (v) localStorage.setItem('clipper_api_key', v); else localStorage.removeItem('clipper_api_key');
-    settingsDialog?.close();
-    setMsg('API key aplikasi disimpan.', true);
+    setSettingsMsg('API key aplikasi disimpan lokal.', true);
+  });
+  $('saveSecretBtn')?.addEventListener('click', async (e) => {
+    e.preventDefault();
+    const btn = e.currentTarget as HTMLButtonElement;
+    const provider = (($('secretProvider') as HTMLSelectElement | null)?.value || 'openai').trim();
+    const name = (($('secretName') as HTMLInputElement | null)?.value || '').trim();
+    const secret = (($('secretValue') as HTMLInputElement | null)?.value || '').trim();
+    if (!secret) { setSettingsMsg('Isi API key dulu.'); return; }
+    btn.disabled = true; setSettingsMsg('Mengenkripsi dan menyimpan...');
+    try {
+      await api.createSecret({ provider, name, secret, owner_hint: 'web-user' });
+      (($('secretValue') as HTMLInputElement | null)!).value = '';
+      setSettingsMsg('API key tersimpan terenkripsi di database.', true);
+    } catch (err) { setSettingsMsg(err instanceof Error ? err.message : 'Gagal menyimpan secret'); }
+    finally { btn.disabled = false; }
   });
   $('clipForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();

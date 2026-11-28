@@ -19,6 +19,9 @@ pub struct Config {
     pub fetch_timeout_secs: u64,
     pub max_content_chars: usize,
     pub max_body_bytes: usize,
+    pub master_key: Option<String>,
+    pub admin_password_hash: Option<String>,
+    pub admin_bootstrap_password: Option<String>,
 }
 
 impl Config {
@@ -59,6 +62,9 @@ impl Config {
             fetch_timeout_secs: env::var("FETCH_TIMEOUT_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(15).clamp(5, 30),
             max_content_chars: env::var("MAX_CONTENT_CHARS").ok().and_then(|v| v.parse().ok()).unwrap_or(30_000).clamp(1_000, 100_000),
             max_body_bytes: 256 * 1024,
+            master_key: env::var("MASTER_KEY").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+            admin_password_hash: env::var("ADMIN_PASSWORD_HASH").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
+            admin_bootstrap_password: env::var("ADMIN_BOOTSTRAP_PASSWORD").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty()),
         })
     }
 }

@@ -25,11 +25,7 @@ pub async fn anti_bot(req: Request<axum::body::Body>, next: Next) -> Response {
     let missing = ua.trim().is_empty();
 
     if (is_write && missing) || suspicious {
-        // Allow legitimate curl for local dev only when explicitly marked.
-        let allow_dev = req.headers().get("x-clipper-dev").and_then(|v| v.to_str().ok()) == "1";
-        if !allow_dev {
-            return (StatusCode::FORBIDDEN, "blocked").into_response();
-        }
+        return (StatusCode::FORBIDDEN, "blocked").into_response();
     }
 
     // Simple header sanity checks for common exploit/proxy abuse patterns.

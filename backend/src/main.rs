@@ -50,7 +50,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let http = reqwest::Client::builder()
         .timeout(Duration::from_secs(cfg.fetch_timeout_secs))
-        .redirect(reqwest::redirect::Policy::limited(5))
+        .redirect(reqwest::redirect::Policy::none()) // redirects handled manually with SSRF checks per hop
         .user_agent("ClipperAI/1.0 (+https://github.com/gunturproject)")
         .tcp_keepalive(Duration::from_secs(30))
         .pool_max_idle_per_host(4)
@@ -82,7 +82,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .layer(SetResponseHeaderLayer::overriding(header::HeaderName::from_static("permissions-policy"), HeaderValue::from_static("camera=(), microphone=(), geolocation=(), payment=()")))
         .layer(SetResponseHeaderLayer::overriding(header::HeaderName::from_static("cross-origin-opener-policy"), HeaderValue::from_static("same-origin")))
         .layer(SetResponseHeaderLayer::overriding(header::HeaderName::from_static("cross-origin-resource-policy"), HeaderValue::from_static("same-site")))
-        .layer(SetResponseHeaderLayer::overriding(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")))        .layer(SetResponseHeaderLayer::overriding(header::STRICT_TRANSPORT_SECURITY, HeaderValue::from_static("max-age=31536000; includeSubDomains")));
+        .layer(SetResponseHeaderLayer::overriding(header::CACHE_CONTROL, HeaderValue::from_static("no-store")))
+        .layer(SetResponseHeaderLayer::overriding(header::HeaderName::from_static("pragma"), HeaderValue::from_static("no-cache")))
+        .layer(SetResponseHeaderLayer::overriding(header::CONTENT_SECURITY_POLICY, HeaderValue::from_static("default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")))
+        .layer(SetResponseHeaderLayer::overriding(header::STRICT_TRANSPORT_SECURITY, HeaderValue::from_static("max-age=31536000; includeSubDomains")));
 
     let api = Router::new()
         .route("/health", get(routes::health::health))
@@ -92,6 +95,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/rules", get(routes::rules::list_rules).post(routes::rules::create_rule))
         .route("/rules/:id", axum::routing::patch(routes::rules::patch_rule).delete(routes::rules::delete_rule))
         .route("/clipper/capture", post(routes::clips::capture_clip))
+        .route("/secrets", post(routes::secrets::create_secret))
+        .route("/admin/login", post(routes::admin::admin_login))
+        .route("/admin/logout", post(routes::admin::admin_logout))
+        .route("/admin/secrets", get(routes::admin::list_secrets))
+        .route("/admin/secrets/:id", axum::routing::delete(routes::admin::delete_secret))
         .route_layer(middleware::from_fn_with_state(state.clone(), security::auth::require_api_key_for_writes))
         .route_layer(middleware::from_fn(security::bot::anti_bot))
         .route_layer(middleware::from_fn(security::waf::waf))

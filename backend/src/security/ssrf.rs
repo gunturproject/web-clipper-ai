@@ -15,14 +15,23 @@ fn is_private_ip(ip: IpAddr) -> bool {
 }
 
 pub fn validate_public_http_url(raw: &str) -> Result<Url, AppError> {
-    let url = Url::parse(raw.trim()).map_err(|_| AppError::BadRequest("invalid url".into()))?;
+    let raw = raw.trim();
+    if raw.len() > 500 { return Err(AppError::BadRequest("invalid url".into())); }
+    let url = Url::parse(raw).map_err(|_| AppError::BadRequest("invalid url".into()))?;
     if !matches!(url.scheme(), "http" | "https") {
         return Err(AppError::BadRequest("only http/https urls allowed".into()));
     }
+    if !url.username().is_empty() || url.password().is_some() {
+        return Err(AppError::BadRequest("invalid url".into()));
+    }
     let host = url.host_str().ok_or_else(|| AppError::BadRequest("missing host".into()))?;
     let host_l = host.to_ascii_lowercase();
-    if host_l == "localhost" || host_l.ends_with(".localhost") || host_l.ends_with(".local") || host_l.ends_with(".internal") {
+    if host_l == "localhost" || host_l.ends_with(".localhost") || host_l.ends_with(".local") || host_l.ends_with(".internal") || host_l.ends_with(".home.arpa") {
         return Err(AppError::Forbidden("host not allowed".into()));
+    }
+    let port = url.port_or_known_default().unwrap_or(80);
+    if !matches!(port, 80 | 443) {
+        return Err(AppError::Forbidden("port not allowed".into()));
     }
     if let Ok(ip) = host.parse::<IpAddr>() {
         if is_private_ip(ip) {
@@ -32,7 +41,6 @@ pub fn validate_public_http_url(raw: &str) -> Result<Url, AppError> {
     }
 
     // Resolve DNS and block private targets (basic SSRF protection).
-    let port = url.port_or_known_default().unwrap_or(80);
     let addrs = (host, port)
         .to_socket_addrs()
         .map_err(|_| AppError::BadRequest("unable to resolve host".into()))?;
