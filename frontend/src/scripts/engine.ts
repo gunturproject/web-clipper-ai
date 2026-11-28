@@ -106,18 +106,26 @@ function setupInputCoalescing() {
 }
 
 function setupReveal() {
-  const markVisible = (el: Element) => el.classList.add('is-visible');
+  const markVisible = (el: Element) => {
+    el.classList.add('is-visible');
+    const h = el as HTMLElement;
+    h.addEventListener('transitionend', () => h.classList.add('done'), { once: true });
+  };
   const candidates = () => Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)'));
+  let io: IntersectionObserver | null = null;
+  const ensureIO = () => {
+    if (io || !('IntersectionObserver' in window) || prefersReduced()) return io;
+    io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { markVisible(e.target); io!.unobserve(e.target); }
+    }, { rootMargin: '240px 0px', threshold: 0.01 });
+    return io;
+  };
   const run = () => {
     const nodes = candidates();
     if (!nodes.length) return;
-    if (!('IntersectionObserver' in window) || prefersReduced()) {
-      nodes.forEach(markVisible); return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { markVisible(e.target); io.unobserve(e.target); }
-    }, { rootMargin: '200px 0px', threshold: 0.01 });
-    nodes.forEach((n) => io.observe(n));
+    const obs = ensureIO();
+    if (!obs) { nodes.forEach(markVisible); return; }
+    nodes.forEach((n) => obs.observe(n));
   };
   run();
   const mo = new MutationObserver(() => schedule(run));

@@ -94,18 +94,29 @@ button, input, textarea, select { font: inherit; }
 .fade-in { animation: fade .35s var(--ease); }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Clipper Engine v2: keep effects, adapt rendering cost */
+/* Clipper Engine v2: keep all effects/animations, optimize rendering path */
 :root { --motion-scale: 1; }
-html[data-perf="medium"] .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-html[data-perf="low"] .glass { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
-html[data-burst="1"] .glass { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
-html[data-burst="1"] .bg-orb { opacity: .55; filter: blur(28px); }
-html[data-burst="1"] .btn, html[data-burst="1"] .clip-card, html[data-burst="1"] .rule-card { transition-duration: .12s !important; }
-html[data-perf="low"] .bg-orb { filter: blur(24px); opacity: .6; }
+/* Keep visuals intact; optimize by promoting layers and isolating paint. */
+.bg-orb, .glass, .clip-card, .rule-card, .btn { backface-visibility: hidden; }
+.bg-orb { will-change: transform; }
+.glass { isolation: isolate; transform: translateZ(0); }
+.clip-card, .rule-card { transform: translateZ(0); }
+
+/* During interaction bursts, preserve effects but avoid layout/paint thrash */
+html[data-burst="1"] .btn,
+html[data-burst="1"] .clip-card,
+html[data-burst="1"] .rule-card,
+html[data-burst="1"] .input,
+html[data-burst="1"] .textarea,
+html[data-burst="1"] .select {
+  transition-property: opacity, transform !important;
+  transition-duration: .16s !important;
+}
 
 /* Reveal animation handled by engine (IntersectionObserver) */
-.reveal { opacity: 0; transform: translateY(10px) scale(.995); }
-.reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity calc(.32s * var(--motion-scale,1)) var(--ease), transform calc(.32s * var(--motion-scale,1)) var(--ease); }
+.reveal { opacity: 0; transform: translate3d(0,10px,0) scale(.995); }
+.reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); transition: opacity calc(.32s * var(--motion-scale,1)) var(--ease), transform calc(.32s * var(--motion-scale,1)) var(--ease); will-change: opacity, transform; }
+.reveal.done { will-change: auto; }
 @media (prefers-reduced-motion: reduce) { .reveal, .reveal.is-visible { opacity: 1 !important; transform: none !important; transition: none !important; } }
 
 /* Paint/layout containment for large lists */
