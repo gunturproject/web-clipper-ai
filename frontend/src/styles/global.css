@@ -94,21 +94,19 @@ button, input, textarea, select { font: inherit; }
 .fade-in { animation: fade .35s var(--ease); }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Clipper engine adaptive quality */
-html[data-perf="medium"] .glass { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(0,0,0,.22); }
-html[data-perf="low"] .glass,
-html[data-input="active"] .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(18,25,54,.88); }
-[data-theme="light"] html[data-perf="low"] .glass, [data-theme="light"][data-perf="low"] .glass { background: rgba(255,255,255,.95); }
-html[data-perf="low"] .bg-orb, html[data-input="active"] .bg-orb { display: none; }
-html[data-perf="low"] *, html[data-input="active"] * { scroll-behavior: auto !important; }
-html[data-perf="low"] .btn, html[data-perf="low"] .clip-card, html[data-perf="low"] .rule-card,
-html[data-input="active"] .btn, html[data-input="active"] .clip-card, html[data-input="active"] .rule-card { transition: none !important; }
+/* Clipper Engine v2: keep effects, adapt rendering cost */
+:root { --motion-scale: 1; }
+html[data-perf="medium"] .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+html[data-perf="low"] .glass { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+html[data-burst="1"] .glass { backdrop-filter: blur(8px) !important; -webkit-backdrop-filter: blur(8px) !important; }
+html[data-burst="1"] .bg-orb { opacity: .55; filter: blur(28px); }
+html[data-burst="1"] .btn, html[data-burst="1"] .clip-card, html[data-burst="1"] .rule-card { transition-duration: .12s !important; }
+html[data-perf="low"] .bg-orb { filter: blur(24px); opacity: .6; }
 
 /* Reveal animation handled by engine (IntersectionObserver) */
-.reveal { opacity: 0; transform: translateY(8px); }
-.reveal.is-visible { opacity: 1; transform: translateY(0); transition: opacity calc(.28s * var(--motion-scale,1)) var(--ease), transform calc(.28s * var(--motion-scale,1)) var(--ease); }
-html[data-perf="low"] .reveal, html[data-perf="low"] .reveal.is-visible,
-html[data-reduced-motion="true"] .reveal, html[data-reduced-motion="true"] .reveal.is-visible { opacity: 1; transform: none; transition: none; }
+.reveal { opacity: 0; transform: translateY(10px) scale(.995); }
+.reveal.is-visible { opacity: 1; transform: translateY(0) scale(1); transition: opacity calc(.32s * var(--motion-scale,1)) var(--ease), transform calc(.32s * var(--motion-scale,1)) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .reveal, .reveal.is-visible { opacity: 1 !important; transform: none !important; transition: none !important; } }
 
 /* Paint/layout containment for large lists */
 .clips-list, .rules-list { content-visibility: auto; contain-intrinsic-size: 600px; }
