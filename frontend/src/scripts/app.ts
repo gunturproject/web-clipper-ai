@@ -205,19 +205,21 @@ function bindEvents() {
 function injectStyles() {
   const style = document.createElement('style');
   style.textContent = `
-    .clip-card,.rule-card,.empty{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem}
+    .clip-card,.rule-card,.empty{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem;transition:transform .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
+    .clip-card:hover,.rule-card:hover{transform:translateY(-1px);border-color:rgba(124,140,255,.22)}
     .clip-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
-    .clip-title{font-size:1.02rem;font-weight:700;line-height:1.35}
+    .clip-title{font-size:1.02rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
     .clip-meta{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem;align-items:center}
     .clip-link{color:var(--primary);text-decoration:none}
     .clip-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
-    .clip-actions .btn{padding:.45rem .65rem;font-size:.82rem}
-    .clip-summary{margin:.8rem 0 0;white-space:pre-wrap}
+    .clip-actions .btn{padding:.45rem .65rem;font-size:.82rem;min-height:38px}
+    .clip-summary{margin:.8rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
     .section{margin-top:.75rem}.section-title{font-size:.78rem;color:var(--muted);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.04em}
-    .section ul{margin:.2rem 0 0;padding-left:1.1rem}.section li{margin:.2rem 0}
+    .section ul{margin:.2rem 0 0;padding-left:1.1rem}.section li{margin:.2rem 0;overflow-wrap:anywhere}
     .tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}
     .tag{font-size:.75rem;color:var(--muted);background:rgba(124,140,255,.08);padding:.2rem .5rem;border-radius:999px;border:1px solid rgba(124,140,255,.12)}
-    @media (max-width:720px){.clip-top{flex-direction:column}.clip-actions{justify-content:flex-start}}
+    @media (max-width:720px){.clip-top{flex-direction:column}.clip-actions{justify-content:flex-start;width:100%}.clip-actions .btn{flex:1 1 auto}}
+    @media (prefers-reduced-motion:reduce){.clip-card,.rule-card,.empty{transition:none}}
   `;
   document.head.appendChild(style);
 }
