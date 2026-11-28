@@ -122,6 +122,53 @@ html[data-burst="1"] .select {
 /* Paint/layout containment for large lists */
 .clips-list, .rules-list { content-visibility: auto; contain-intrinsic-size: 600px; }
 .clip-card, .rule-card, .panel { contain: content; }
+
+/* ====== Cool FX layer (engine-aware) ====== */
+.aurora { position: fixed; inset: -20%; z-index: -2; pointer-events:none; filter: blur(50px) saturate(120%);
+  background: conic-gradient(from 180deg at 50% 50%, rgba(124,140,255,.18), rgba(93,225,193,.12), rgba(255,107,138,.08), rgba(124,140,255,.18));
+  animation: auroraSpin 24s linear infinite; transform: translateZ(0); }
+@keyframes auroraSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
+.grid-mesh { position: fixed; inset:0; z-index:-1; pointer-events:none; opacity:.35;
+  background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 36px 36px; mask-image: radial-gradient(ellipse 70% 50% at 50% 20%, #000 40%, transparent 100%); }
+.scroll-progress { position: fixed; top:0; left:0; right:0; height:2px; z-index:1000; background: transparent; }
+.scroll-progress span { display:block; width:100%; height:100%; transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, var(--primary), var(--primary-2)); box-shadow: 0 0 12px rgba(124,140,255,.7); }
+.cursor-glow { position: fixed; top:0; left:0; width:500px; height:500px; border-radius:50%; pointer-events:none; z-index:0;
+  background: radial-gradient(circle, rgba(124,140,255,.12), rgba(93,225,193,.04) 40%, transparent 70%); opacity:0; transition: opacity .25s ease; will-change: transform; }
+.fx-particles { position: fixed; inset:0; z-index:-1; pointer-events:none; opacity:.8; }
+.grad-text { background: linear-gradient(135deg, var(--text) 10%, var(--primary) 45%, var(--primary-2) 90%); -webkit-background-clip:text; background-clip:text; color: transparent; background-size: 200% auto; animation: gradShift 8s ease-in-out infinite alternate; }
+@keyframes gradShift { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+.btn { position: relative; overflow: hidden; }
+.btn-ripple { position:absolute; border-radius:50%; background: rgba(255,255,255,.35); transform: scale(0); animation: ripple .6s ease-out; pointer-events:none; }
+@keyframes ripple { to { transform: scale(3); opacity: 0; } }
+.btn-primary { background-size: 180% 180%; animation: btnSheen 6s ease infinite; }
+@keyframes btnSheen { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+/* Border glow on panels/cards */
+.fx-border { position: relative; }
+.fx-border::before { content:""; position:absolute; inset:-1px; border-radius: inherit; padding:1px;
+  background: linear-gradient(135deg, rgba(124,140,255,.45), rgba(93,225,193,.15), rgba(124,140,255,.1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events:none; opacity:.55; transition: opacity .25s ease; }
+.fx-border:hover::before { opacity: 1; }
+.panel:hover, .clip-card:hover, .rule-card:hover { box-shadow: 0 20px 50px rgba(0,0,0,.28), 0 0 0 1px rgba(124,140,255,.12); }
+[data-theme="light"] .panel:hover, [data-theme="light"] .clip-card:hover { box-shadow: 0 14px 40px rgba(54,72,120,.16), 0 0 0 1px rgba(85,99,255,.12); }
+
+/* Tilt spotlight follows --mx/--my */
+.clip-card, .rule-card, .panel { background-image: radial-gradient(400px circle at var(--mx,50%) var(--my,0%), rgba(124,140,255,.08), transparent 45%); }
+
+/* Keep effects on low/burst: soften, don't remove */
+html[data-burst="1"] .aurora { animation-duration: 36s; opacity: .7; }
+html[data-burst="1"] .cursor-glow { opacity: 0 !important; }
+html[data-perf="low"] .aurora { filter: blur(36px); }
+html[data-perf="low"] .grid-mesh { opacity: .2; }
+@media (prefers-reduced-motion: reduce) {
+  .aurora, .grad-text, .btn-primary { animation: none !important; }
+  .btn-ripple { display:none; }
+}
+@media (max-width: 720px) { .cursor-glow { display:none; } .aurora { filter: blur(36px); } }
+
 @media (max-width: 900px) {
   .desktop-only { display: none !important; }
   .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }

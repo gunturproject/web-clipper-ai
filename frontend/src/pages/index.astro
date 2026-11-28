@@ -2,8 +2,10 @@
 import Base from '../layouts/Base.astro';
 ---
 <Base title="ClipperAI - AI Web Clipper">
+  <div class="aurora"></div>
   <div class="bg-orb orb-a"></div>
   <div class="bg-orb orb-b"></div>
+  <div class="grid-mesh"></div>
   <header class="container header">
     <div class="brand">
       <div class="logo">C</div>
@@ -19,10 +21,10 @@ import Base from '../layouts/Base.astro';
   </header>
 
   <main class="container main-grid">
-    <section class="glass panel compose fade-in">
+    <section class="glass panel compose reveal fx-border">
       <div class="panel-head">
         <div>
-          <h1>Simpan, ringkas, dan otomasi klip web</h1>
+          <h1><span class="grad-text">Simpan, ringkas, dan otomasi klip web</span></h1>
           <p class="muted">Tempel URL atau teks. AI akan merangkum, mengekstrak poin penting, tag, dan action items.</p>
         </div>
         <div id="healthBadge" class="badge">Memeriksa API...</div>
@@ -64,7 +66,7 @@ import Base from '../layouts/Base.astro';
       </form>
     </section>
 
-    <aside class="glass panel side fade-in">
+    <aside class="glass panel side reveal fx-border">
       <div class="panel-head"><h2>Auto Clipper</h2><span class="muted small">Rules</span></div>
       <form id="ruleForm" class="grid" style="gap:.65rem;">
         <input id="ruleName" class="input" placeholder="Nama rule" required maxlength="80" />
@@ -82,7 +84,7 @@ import Base from '../layouts/Base.astro';
       <div id="rulesList" class="rules-list"></div>
     </aside>
 
-    <section class="glass panel clips fade-in">
+    <section class="glass panel clips reveal fx-border">
       <div class="panel-head clips-head">
         <div>
           <h2>Clips</h2>
