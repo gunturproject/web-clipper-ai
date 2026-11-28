@@ -123,6 +123,7 @@ async function loadHealth() {
     const h = await api.health();
     if (healthBadge) {
       const providers = [h.providers.openai ? 'OpenAI' : null, h.providers.gemini ? 'Gemini' : null].filter(Boolean);
+      healthBadge.style.display = '';
       healthBadge.className = 'status-pill ok';
       healthBadge.innerHTML = `<span class="status-dot"></span><span class="status-text">${providers.join(' + ') || 'Online'}</span>`;
       if (statAI) statAI.textContent = String(providers.length || 0);
@@ -130,7 +131,8 @@ async function loadHealth() {
   } catch {
     if (healthBadge) {
       healthBadge.className = 'status-pill err';
-      healthBadge.innerHTML = `<span class="status-dot"></span><span class="status-text">Offline</span>`;
+      healthBadge.innerHTML = '';
+      healthBadge.style.display = 'none';
     }
     if (statAI) statAI.textContent = '0';
   }
