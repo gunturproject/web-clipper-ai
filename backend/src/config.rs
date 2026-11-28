@@ -7,6 +7,7 @@ pub struct Config {
     pub database_url: String,
     pub data_dir: PathBuf,
     pub allowed_origins: Vec<String>,
+    pub allowed_hosts: Vec<String>,
     pub trusted_proxies: Vec<std::net::IpAddr>,
     pub block_proxy_headers: bool,
     pub block_private_client_ips: bool,
@@ -34,6 +35,12 @@ impl Config {
             .map(|s| s.trim().to_string())
             .filter(|s| !s.is_empty())
             .collect();
+        let allowed_hosts = env::var("ALLOWED_HOSTS")
+            .unwrap_or_default()
+            .split(',')
+            .map(|s| s.trim().to_ascii_lowercase())
+            .filter(|s| !s.is_empty())
+            .collect();
         let app_api_key = env::var("APP_API_KEY").ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty());
         let trusted_proxies = env::var("TRUSTED_PROXIES")
             .unwrap_or_default()
@@ -50,6 +57,7 @@ impl Config {
             database_url,
             data_dir,
             allowed_origins,
+            allowed_hosts,
             trusted_proxies,
             block_proxy_headers,
             block_private_client_ips,
