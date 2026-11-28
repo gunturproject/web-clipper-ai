@@ -1,6 +1,6 @@
 import { api } from '../lib/api';
 import type { AIProvider, AutoRule, Clip } from '../lib/types';
-import { initEngine } from './engine';
+import { initEngine, observe } from './engine';
 import { initEffects } from './effects';
 import { initClientHardening } from './security';
 
@@ -57,7 +57,7 @@ function renderClips() {
     return;
   }
   clipsList.innerHTML = filtered.map((c, i) => `
-    <article class="clip-card reveal fx-border" style="transition-delay:${Math.min(i,8)*40}ms" data-id="${esc(c.id)}">
+    <article class="clip-card reveal fx-border" style="--d:${Math.min(i,6)*30}ms" data-id="${esc(c.id)}">
       <div class="clip-top">
         <div style="min-width:0;flex:1">
           <div class="clip-title">${esc(c.title || 'Untitled clip')}</div>
@@ -82,6 +82,7 @@ function renderClips() {
       ${c.tags?.length ? `<div class="tags">${c.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
     </article>
   `).join('');
+  observe();
 }
 
 function renderRules() {
@@ -92,7 +93,7 @@ function renderRules() {
     return;
   }
   rulesList.innerHTML = rules.map((r, i) => `
-    <div class="rule-card reveal fx-border" style="transition-delay:${Math.min(i,8)*40}ms" data-rule-id="${esc(r.id)}">
+    <div class="rule-card reveal fx-border" style="--d:${Math.min(i,6)*30}ms" data-rule-id="${esc(r.id)}">
       <div class="rule-top">
         <div style="min-width:0;flex:1">
           <div class="rule-name">${esc(r.name)}</div>
@@ -114,6 +115,7 @@ function renderRules() {
       </div>
     </div>
   `).join('');
+  observe();
 }
 
 async function loadHealth() {
@@ -245,10 +247,9 @@ function bindEvents() {
 function injectStyles() {
   const style = document.createElement('style');
   style.textContent = `
-    .clip-card,.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.15rem;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)}
-    .clip-card:hover,.rule-card:hover{border-color:var(--border-strong);background:rgba(255,255,255,.04)}
-    [data-theme="light"] .clip-card,[data-theme="light"] .rule-card{background:rgba(255,255,255,.6)}
-    [data-theme="light"] .clip-card:hover,[data-theme="light"] .rule-card:hover{background:#fff}
+    .clip-card,.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.15rem}
+    .clip-card:hover,.rule-card:hover{border-color:var(--border-strong)}
+    [data-theme="light"] .clip-card,[data-theme="light"] .rule-card{background:rgba(255,255,255,.65)}
     .clip-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
     .clip-title{font-size:1rem;font-weight:650;line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere}
     .clip-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}

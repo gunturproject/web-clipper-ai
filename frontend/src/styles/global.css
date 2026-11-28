@@ -76,13 +76,13 @@ button, input, textarea, select { font: inherit; }
 /* Surfaces */
 .glass {
   background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
 }
 [data-theme="light"] .glass {
-  background: rgba(255,255,255,.78);
-  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  background: rgba(255,255,255,.82);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
 }
 
 /* Buttons */
@@ -151,9 +151,14 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
   transition-duration: .12s !important;
 }
 .reveal { opacity: 1; transform: none; }
-.js .reveal { opacity: 0; transform: translate3d(0,12px,0) scale(.99); }
-.js .reveal.is-visible { opacity: 1; transform: translate3d(0,0,0) scale(1); transition: opacity calc(.4s * var(--motion-scale,1)) var(--ease), transform calc(.4s * var(--motion-scale,1)) var(--ease); will-change: opacity, transform; }
+.js .reveal { opacity: 0; transform: translate3d(0,8px,0); }
+.js .reveal.is-visible { opacity: 1; transform: translate3d(0,0,0); transition: opacity .28s var(--ease), transform .28s var(--ease); transition-delay: var(--d, 0ms); }
 .js .reveal.done { will-change: auto; }
+
+/* Performance containment */
+.clips-list, .rules-list { contain: layout paint; }
+.clip-card, .rule-card { content-visibility: auto; contain-intrinsic-size: 180px; }
+@media (max-width: 720px) { .clip-card, .rule-card { content-visibility: visible; contain-intrinsic-size: auto; } }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -163,9 +168,10 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); }
 
 /* FX layer - kept, tuned */
-.aurora { position: fixed; inset: -30%; z-index: -4; pointer-events:none; filter: blur(60px) saturate(110%);
-  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.14), rgba(94,226,194,.08), rgba(255,114,143,.05), rgba(139,124,255,.14));
-  animation: auroraSpin 30s linear infinite; transform: translateZ(0); will-change: transform; }
+.aurora { position: fixed; inset: -20%; z-index: -4; pointer-events:none; filter: blur(50px) saturate(110%);
+  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.13), rgba(94,226,194,.07), rgba(255,114,143,.04), rgba(139,124,255,.13));
+  transform: translateZ(0); }
+@media (hover: hover) and (pointer: fine) { .aurora { animation: auroraSpin 40s linear infinite; } }
 @keyframes auroraSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
 .grid-mesh { position: fixed; inset:0; z-index:-3; pointer-events:none; opacity:.22;
   background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
@@ -175,7 +181,7 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
   background: linear-gradient(90deg, var(--primary), var(--primary-2)); box-shadow: 0 0 16px rgba(139,124,255,.6); }
 .cursor-glow { position: fixed; top:0; left:0; width:600px; height:600px; border-radius:50%; pointer-events:none; z-index:-1;
   background: radial-gradient(circle, rgba(139,124,255,.09), rgba(94,226,194,.03) 40%, transparent 70%); opacity:0; transition: opacity .3s ease; will-change: transform; }
-.fx-particles { position: fixed; inset:0; z-index:-2; pointer-events:none; opacity:.7; transform: translateZ(0); }
+.fx-particles { position: fixed; inset:0; z-index:-2; pointer-events:none; opacity:.55; }
 .btn-ripple { position:absolute; border-radius:50%; background: rgba(255,255,255,.3); transform: scale(0); animation: ripple .55s ease-out; pointer-events:none; }
 @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
 .fx-border { position: relative; }
@@ -190,16 +196,19 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
 /* Perf/burst tuning */
 html[data-burst="1"] .aurora { animation-duration: 45s; opacity: .6; }
 html[data-burst="1"] .cursor-glow { opacity: 0 !important; }
-html[data-burst="1"] .glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
-html[data-perf="low"] .aurora { filter: blur(40px); }
-html[data-perf="low"] .grid-mesh { opacity: .15; }
+html[data-burst="1"] .glass, html[data-perf="low"] .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-elev); }
+html[data-burst="1"] .aurora, html[data-perf="low"] .aurora { animation: none; opacity: .45; filter: blur(30px); }
+html[data-burst="1"] .grid-mesh, html[data-perf="low"] .grid-mesh { opacity: .12; }
+html[data-burst="1"] .fx-particles, html[data-perf="low"] .fx-particles { opacity: .35; }
+html[data-burst="1"] .cursor-glow { display: none !important; }
 
-@media (max-width: 900px) { .glass { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); } }
+@media (max-width: 900px) { .glass { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); } }
+@media (hover: none), (pointer: coarse) { .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-elev); } [data-theme="light"] .glass { background: rgba(255,255,255,.95); } }
 @media (max-width: 640px) {
   .container { width: min(1280px, calc(100% - 1.25rem)); }
   .btn, .input, .textarea, .select { font-size: 16px; }
 }
-@media (max-width: 720px) { .cursor-glow { display:none !important; } .aurora { filter: blur(40px); } .grid-mesh { opacity: .15; } }
+@media (max-width: 720px) { .cursor-glow { display:none !important; } .aurora { filter: blur(36px); opacity:.7; } .grid-mesh { opacity: .12; mask-image:none; } .fx-particles { display:none !important; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .js .reveal, .js .reveal.is-visible { opacity: 1 !important; transform: none !important; }

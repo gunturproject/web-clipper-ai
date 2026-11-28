@@ -1,171 +1,112 @@
 /**
- * ClipperAI Adaptive Engine v2 ("ColorOS-like" smoothness goal)
- * Principles: keep visual effects, but schedule/virtualize/degrade-expensively-at-runtime (never remove features).
- * - Adaptive quality: high/medium/low based on device + live FPS
- * - Interaction boost: during scroll/touch/input, temporarily reduce expensive paint (blur/orb/shadow), restore smoothly
- * - rAF task scheduler + event coalescing
- * - Reveal-on-view (IntersectionObserver)
+ * ClipperAI Adaptive Engine v3 - smoothness first, effects preserved but cheap.
+ * - Detects device capability once + monitors FPS
+ * - Burst mode on interaction to temporarily reduce expensive paint
+ * - Reveal-on-view with IntersectionObserver
+ * - No MutationObserver on body; app calls engine.observe() after render
  */
-
 export type QualityMode = 'high' | 'medium' | 'low';
-type Task = () => void;
 
 const root = document.documentElement;
 let mode: QualityMode = 'high';
-let targetMode: QualityMode = 'high';
-let settleTimer: number | null = null;
-let raf = 0;
-const queue = new Set<Task>();
-
-// FPS monitor (lightweight)
+let target: QualityMode = 'high';
+let burstTimer: number | null = null;
 let fpsRaf = 0;
 let frames = 0;
-let lastFpsTs = 0;
-let lowFpsStreak = 0;
+let lastTs = 0;
+let lowStreak = 0;
+let io: IntersectionObserver | null = null;
 
-function prefersReduced() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function deviceBaseline(): QualityMode {
+function baseline(): QualityMode {
   const mem = (navigator as any).deviceMemory as number | undefined;
   const cores = navigator.hardwareConcurrency || 4;
-  const saveData = (navigator as any).connection?.saveData;
-  if (prefersReduced()) return 'low';
-  if (saveData) return 'medium';
-  if ((mem && mem <= 4) || cores <= 4) return 'medium';
+  const save = (navigator as any).connection?.saveData;
+  const small = window.innerWidth < 768;
+  if (reduced()) return 'low';
+  if (save) return 'low';
+  if ((mem && mem <= 4) || cores <= 4 || small) return 'medium';
   return 'high';
 }
 
-function applyMode(next: QualityMode) {
+function apply(next: QualityMode) {
   mode = next;
   root.dataset.perf = next;
-  const motion = next === 'high' ? '1' : next === 'medium' ? '.85' : '.65';
-  root.style.setProperty('--motion-scale', motion);
-}
-
-export function getPerfMode() { return mode; }
-
-export function schedule(task: Task) {
-  queue.add(task);
-  if (raf) return;
-  raf = requestAnimationFrame(flush);
-}
-
-function flush() {
-  raf = 0;
-  const tasks = Array.from(queue);
-  queue.clear();
-  for (const t of tasks) try { t(); } catch {}
+  root.style.setProperty('--motion-scale', next === 'high' ? '1' : next === 'medium' ? '.8' : '.6');
 }
 
 function setTarget(next: QualityMode) {
-  targetMode = next;
-  if (root.dataset.burst !== '1') applyMode(next);
+  target = next;
+  if (root.dataset.burst !== '1') apply(next);
 }
 
-function burst(temp: QualityMode, settleMs = 180) {
+export function getPerfMode(): QualityMode { return mode; }
+
+export function burst(temp: QualityMode = 'medium', ms = 140) {
   root.dataset.burst = '1';
-  // During burst, only drop if needed; keep visuals by restoring after settle.
-  const order: QualityMode[] = ['high', 'medium', 'low'];
-  if (order.indexOf(temp) > order.indexOf(mode)) applyMode(temp);
-  if (settleTimer) window.clearTimeout(settleTimer);
-  settleTimer = window.setTimeout(() => {
-    root.dataset.burst = '0';
-    applyMode(targetMode);
-  }, settleMs);
+  const rank: Record<QualityMode, number> = { high: 0, medium: 1, low: 2 };
+  if (rank[temp] > rank[mode]) apply(temp);
+  if (burstTimer) window.clearTimeout(burstTimer);
+  burstTimer = window.setTimeout(() => { root.dataset.burst = '0'; apply(target); }, ms);
 }
 
-function setupBurstListeners() {
-  const passive: AddEventListenerOptions = { passive: true };
-  let lastScroll = 0;
-  window.addEventListener('scroll', () => {
-    const now = performance.now();
-    if (now - lastScroll < 32) return;
-    lastScroll = now;
-    burst(targetMode === 'high' ? 'medium' : 'low', 140);
-  }, passive);
-  window.addEventListener('wheel', () => burst('low', 180), passive);
-  window.addEventListener('touchmove', () => burst('low', 160), passive);
-  window.addEventListener('resize', () => burst('medium', 220), passive);
-  window.addEventListener('pointerdown', () => burst('medium', 120), passive);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { applyMode('low'); stopFps(); }
-    else { applyMode(targetMode); startFps(); }
-  });
-}
-
-function setupInputCoalescing() {
-  let t: number | null = null;
-  document.addEventListener('input', () => {
-    root.dataset.input = 'active';
-    burst('medium', 160);
-    if (t) window.clearTimeout(t);
-    t = window.setTimeout(() => { root.dataset.input = 'idle'; }, 140);
-  }, { passive: true });
-}
-
-function setupReveal() {
-  const markVisible = (el: Element) => {
-    el.classList.add('is-visible');
-    const h = el as HTMLElement;
-    h.addEventListener('transitionend', () => h.classList.add('done'), { once: true });
-  };
-  const candidates = () => Array.from(document.querySelectorAll<HTMLElement>('.reveal:not(.is-visible)'));
-  let io: IntersectionObserver | null = null;
-  const ensureIO = () => {
-    if (io || !('IntersectionObserver' in window) || prefersReduced()) return io;
+export function observe() {
+  if (reduced() || !('IntersectionObserver' in window)) {
+    document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => el.classList.add('is-visible', 'done'));
+    return;
+  }
+  if (!io) {
     io = new IntersectionObserver((entries) => {
-      for (const e of entries) if (e.isIntersecting) { markVisible(e.target); io!.unobserve(e.target); }
-    }, { rootMargin: '240px 0px', threshold: 0.01 });
-    return io;
-  };
-  const run = () => {
-    const nodes = candidates();
-    if (!nodes.length) return;
-    const obs = ensureIO();
-    if (!obs) { nodes.forEach(markVisible); return; }
-    nodes.forEach((n) => obs.observe(n));
-  };
-  run();
-  const mo = new MutationObserver(() => schedule(run));
-  mo.observe(document.body, { childList: true, subtree: true });
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-visible');
+        (e.target as HTMLElement).addEventListener('transitionend', () => e.target.classList.add('done'), { once: true });
+        io!.unobserve(e.target);
+      }
+    }, { rootMargin: '120px 0px', threshold: 0.01 });
+  }
+  document.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => io!.observe(el));
 }
 
 function fpsLoop(ts: number) {
   frames++;
-  if (!lastFpsTs) lastFpsTs = ts;
-  const delta = ts - lastFpsTs;
-  if (delta >= 1000) {
-    const fps = (frames * 1000) / delta;
-    frames = 0;
-    lastFpsTs = ts;
-    const base = deviceBaseline();
-    if (fps < 42) lowFpsStreak++; else lowFpsStreak = Math.max(0, lowFpsStreak - 1);
-    if (lowFpsStreak >= 2 && targetMode === 'high') setTarget('medium');
-    if (lowFpsStreak >= 5 && targetMode !== 'low') setTarget('low');
-    if (fps > 52 && lowFpsStreak === 0) setTarget(base);
+  if (!lastTs) lastTs = ts;
+  const dt = ts - lastTs;
+  if (dt >= 1200) {
+    const fps = (frames * 1000) / dt;
+    frames = 0; lastTs = ts;
+    const base = baseline();
+    if (fps < 40) lowStreak++; else lowStreak = Math.max(0, lowStreak - 1);
+    if (lowStreak >= 2 && target === 'high') setTarget('medium');
+    if (lowStreak >= 4 && target !== 'low') setTarget('low');
+    if (fps > 55 && lowStreak === 0) setTarget(base);
   }
   fpsRaf = requestAnimationFrame(fpsLoop);
 }
 
-function startFps() {
-  if (fpsRaf || prefersReduced()) return;
-  fpsRaf = requestAnimationFrame(fpsLoop);
-}
-function stopFps() {
-  if (fpsRaf) cancelAnimationFrame(fpsRaf);
-  fpsRaf = 0; frames = 0; lastFpsTs = 0; lowFpsStreak = 0;
-}
-
 export function initEngine() {
-  root.dataset.engine = 'clipper-v2';
-  root.dataset.input = 'idle';
+  if (root.dataset.engine) return;
+  root.dataset.engine = 'clipper-v3';
   root.dataset.burst = '0';
-  targetMode = deviceBaseline();
-  applyMode(targetMode);
-  setupBurstListeners();
-  setupInputCoalescing();
-  setupReveal();
-  startFps();
+  target = baseline();
+  apply(target);
+  observe();
+
+  const passive: AddEventListenerOptions = { passive: true };
+  let scrollTick = 0;
+  window.addEventListener('scroll', () => {
+    const now = performance.now();
+    if (now - scrollTick < 60) return;
+    scrollTick = now;
+    burst(target === 'high' ? 'medium' : 'low', 120);
+  }, passive);
+  window.addEventListener('pointerdown', () => burst('medium', 100), passive);
+  window.addEventListener('resize', () => { burst('medium', 180); setTarget(baseline()); }, passive);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { apply('low'); if (fpsRaf) { cancelAnimationFrame(fpsRaf); fpsRaf = 0; } }
+    else { apply(target); if (!fpsRaf && !reduced()) fpsRaf = requestAnimationFrame(fpsLoop); }
+  });
+
+  if (!reduced()) fpsRaf = requestAnimationFrame(fpsLoop);
 }

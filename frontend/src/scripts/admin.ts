@@ -1,4 +1,4 @@
-import { initEngine } from './engine';
+import { initEngine, observe } from './engine';
 import { initEffects } from './effects';
 import { initClientHardening } from './security';
 
