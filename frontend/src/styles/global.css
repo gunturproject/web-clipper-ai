@@ -43,7 +43,7 @@
   --shadow-soft: 0 8px 24px rgba(56,72,120,.08);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: dark; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; color-scheme: dark; background: var(--bg); }
 [data-theme="light"] { color-scheme: light; }
 html, body { margin: 0; min-height: 100%; }
 body {
@@ -53,6 +53,8 @@ body {
   line-height: 1.5;
   overflow-x: hidden;
   -webkit-tap-highlight-color: transparent;
+  position: relative;
+  isolation: isolate;
 }
 /* Ambient background */
 body::before {
@@ -168,19 +170,20 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); }
 
 /* FX layer - kept, tuned */
-.aurora { position: fixed; inset: -20%; z-index: -4; pointer-events:none; filter: blur(50px) saturate(110%);
-  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.13), rgba(94,226,194,.07), rgba(255,114,143,.04), rgba(139,124,255,.13));
+.aurora { position: fixed; inset: -20%; z-index: 0; pointer-events:none; filter: blur(50px) saturate(115%);
+  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.16), rgba(94,226,194,.09), rgba(255,114,143,.05), rgba(139,124,255,.16));
   transform: translateZ(0); animation: auroraSpin 48s linear infinite; will-change: transform; }
 @keyframes auroraSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
-.grid-mesh { position: fixed; inset:0; z-index:-3; pointer-events:none; opacity:.22;
+.grid-mesh { position: fixed; inset:0; z-index: 1; pointer-events:none; opacity:.22;
   background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 48px 48px; mask-image: radial-gradient(ellipse 65% 45% at 50% 15%, #000 30%, transparent 100%); }
+.app-shell, .admin-shell { position: relative; z-index: 2; }
 .scroll-progress { position: fixed; top:0; left:0; right:0; height:2px; z-index:1000; background: transparent; }
 .scroll-progress span { display:block; width:100%; height:100%; transform-origin: 0 50%; transform: scaleX(0);
   background: linear-gradient(90deg, var(--primary), var(--primary-2)); box-shadow: 0 0 16px rgba(139,124,255,.6); }
-.cursor-glow { position: fixed; top:0; left:0; width:600px; height:600px; border-radius:50%; pointer-events:none; z-index:-1;
+.cursor-glow { position: fixed; top:0; left:0; width:600px; height:600px; border-radius:50%; pointer-events:none; z-index:1;
   background: radial-gradient(circle, rgba(139,124,255,.09), rgba(94,226,194,.03) 40%, transparent 70%); opacity:0; transition: opacity .3s ease; will-change: transform; }
-.fx-particles { position: fixed; inset:0; z-index:-2; pointer-events:none; opacity:.55; }
+.fx-particles { position: fixed; inset:0; z-index:1; pointer-events:none; opacity:.5; }
 .btn-ripple { position:absolute; border-radius:50%; background: rgba(255,255,255,.3); transform: scale(0); animation: ripple .55s ease-out; pointer-events:none; }
 @keyframes ripple { to { transform: scale(3.2); opacity: 0; } }
 .fx-border { position: relative; }
@@ -195,8 +198,8 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
 /* Perf/burst tuning */
 html[data-burst="1"] .cursor-glow { opacity: 0 !important; display:none !important; }
 html[data-burst="1"] .glass, html[data-perf="low"] .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-elev); }
-html[data-burst="1"] .aurora { animation-duration: 72s; opacity: .55; filter: blur(42px); }
-html[data-perf="low"] .aurora { animation-duration: 90s; opacity: .42; filter: blur(36px); }
+html[data-burst="1"] .aurora { animation-duration: 72s; opacity: .6; filter: blur(44px); }
+html[data-perf="low"] .aurora { animation-duration: 90s; opacity: .5; filter: blur(38px); }
 html[data-burst="1"] .grid-mesh, html[data-perf="low"] .grid-mesh { opacity: .12; }
 html[data-burst="1"] .fx-particles, html[data-perf="low"] .fx-particles { opacity: .35; }
 
