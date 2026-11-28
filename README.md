@@ -7,12 +7,14 @@ Web clipper modern berbasis AI dengan frontend **Astro + TypeScript** dan backen
 - **AI Multi-provider**: Ringkas, ekstrak poin, tag, dan action items lewat OpenAI atau Gemini.
 - **Clipper cerdas**: Simpan clip dari URL, teks, atau seleksi manual.
 - **Auto Clipper**: Aturan otomatis berbasis keyword/domain/jadwal untuk menangkap konten secara berkala.
-- **Backend aman (Rust)**:
+- **Backend aman (Rust, hardening)**:
   - Validasi input ketat
   - Proteksi SSRF saat fetch URL (blokir localhost/private network)
-  - Rate limiting per IP
+  - Rate limiting per IP + timeout/body limit
+  - Anti spoof IP & anti proxy-header spoofing (trusted proxy aware)
+  - WAF dasar anti payload (SQLi/XSS/path traversal/command injection)
   - API key opsional untuk endpoint tulis
-  - Security headers (CSP, X-Frame-Options, dll)
+  - Security headers (CSP, HSTS, X-Frame-Options, dll)
 - **UI modern & smooth**: Tema gelap/terang, animasi halus, desain responsif.
 - **Pencarian & filter**: Cari clip, filter tag/provider/sumber.
 
@@ -88,7 +90,7 @@ Backend dapat melayani API; frontend build (`frontend/dist`) bisa di-deploy stat
 
 - Jangan commit `.env` atau API key.
 - Gunakan `APP_API_KEY` jika endpoint diekspos publik.
-- Backend memblokir fetch ke alamat private/loopback untuk mengurangi risiko SSRF.
+- Backend memblokir fetch ke alamat private/loopback untuk mengurangi risiko SSRF, dan memblokir proxy/forwarded-header spoofing dari peer tidak tepercaya.
 - Rate limit bawaan aktif; sesuaikan untuk deployment produksi.
 
 ## Lisensi

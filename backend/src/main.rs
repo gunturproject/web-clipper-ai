@@ -94,7 +94,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/clipper/capture", post(routes::clips::capture_clip))
         .route_layer(middleware::from_fn_with_state(state.clone(), security::auth::require_api_key_for_writes))
         .route_layer(middleware::from_fn(security::bot::anti_bot))
-        .route_layer(middleware::from_fn(security::waf::waf));
+        .route_layer(middleware::from_fn(security::waf::waf))
+        .route_layer(middleware::from_fn_with_state(state.clone(), security::ip_guard::anti_spoof_proxy));
 
     let app = Router::new()
         .nest("/api", api)
