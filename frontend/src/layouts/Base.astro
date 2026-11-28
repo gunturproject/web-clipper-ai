@@ -13,6 +13,7 @@ const { title = 'ClipperAI' } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <slot />
     <script>
       const saved = localStorage.getItem('clipper_theme');

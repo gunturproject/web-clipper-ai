@@ -32,7 +32,7 @@ function setupScrollProgress() {
 }
 
 function setupSpotlight() {
-  if (!canHover()) return;
+  if (!canHover() || reduced()) return;
   const glow = document.createElement('div');
   glow.className = 'cursor-glow';
   document.body.appendChild(glow);
@@ -61,15 +61,15 @@ function setupMagneticButtons() {
   const onMove = (e: PointerEvent) => {
     const t = (e.target as HTMLElement).closest(selector) as HTMLElement | null;
     document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-      if (el !== t) { el.style.transform = ''; return; }
+      if (el !== t) { el.style.transform = ''; el.style.removeProperty('--magx'); el.style.removeProperty('--magy'); return; }
     });
     if (!t || perfLow()) return;
     const r = t.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
-    t.style.transform = `translate3d(${dx * 0.12}px, ${dy * 0.12}px, 0)`;
+    t.style.setProperty('--magx', `${dx * 0.12}px`); t.style.setProperty('--magy', `${dy * 0.12}px`); t.style.transform = `translate3d(var(--magx,0px),var(--magy,0px),0)`;
   };
-  const reset = () => document.querySelectorAll<HTMLElement>(selector).forEach((el) => { el.style.transform = ''; });
+  const reset = () => document.querySelectorAll<HTMLElement>(selector).forEach((el) => { el.style.transform = ''; el.style.removeProperty('--magx'); el.style.removeProperty('--magy'); });
   document.addEventListener('pointermove', (e) => { if (bursting()) return; schedule(() => onMove(e as PointerEvent)); }, { passive: true });
   document.addEventListener('pointerleave', reset, { passive: true });
   document.addEventListener('pointerover', (e) => {
@@ -85,7 +85,7 @@ function setupTilt() {
   let px = 0, py = 0;
   const apply = () => {
     raf = 0;
-    if (!active || perfLow() || bursting()) return;
+    if (!active || perfLow() || bursting() || !active.isConnected) { if (active) { active.style.transform=''; active.classList.remove('tilt-active'); } return; }
     const r = active.getBoundingClientRect();
     const rx = ((py - r.top) / r.height - 0.5) * -6;
     const ry = ((px - r.left) / r.width - 0.5) * 6;
@@ -93,16 +93,17 @@ function setupTilt() {
   };
   document.addEventListener('pointermove', (e) => {
     const el = (e.target as HTMLElement).closest('.panel, .clip-card, .rule-card') as HTMLElement | null;
-    if (active && active !== el) { active.style.transform = ''; active.style.removeProperty('--mx'); active.style.removeProperty('--my'); }
+    if (active && active !== el) { active.style.transform = ''; active.style.removeProperty('--mx'); active.style.removeProperty('--my'); active.classList.remove('tilt-active'); }
     active = el;
-    if (!active) return;
+    if (!active || bursting() || perfLow()) { if (active) { active.style.transform=''; } return; }
+    active.classList.add('tilt-active');
     const r = active.getBoundingClientRect();
     active.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
     active.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
     px = e.clientX; py = e.clientY;
     if (!raf) raf = requestAnimationFrame(apply);
   }, { passive: true });
-  document.addEventListener('pointerleave', () => { if (active) { active.style.transform = ''; active = null; } }, { passive: true });
+  const clear = () => { if (active) { active.style.transform=''; active.style.removeProperty('--mx'); active.style.removeProperty('--my'); active.classList.remove('tilt-active'); active=null; } }; document.addEventListener('pointerleave', clear, { passive: true }); window.addEventListener('scroll', clear, { passive: true });
   // reset on dynamic rerender
   new MutationObserver(() => { if (active && !active.isConnected) active = null; }).observe(document.body, { childList: true, subtree: true });
 }
@@ -153,14 +154,14 @@ function setupParticles() {
     raf = requestAnimationFrame(draw);
   };
   resize(); seed(); draw();
-  window.addEventListener('resize', () => { resize(); seed(); }, { passive: true });
+  let rt: number | null = null; window.addEventListener('resize', () => { if(rt) clearTimeout(rt); rt=window.setTimeout(()=>{ resize(); seed(); }, 120); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
 }
 
 function setupRipple() {
   document.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest('.btn') as HTMLElement | null;
-    if (!btn) return;
+    const btn = (e.target as HTMLElement).closest('.btn') as HTMLButtonElement | null;
+    if (!btn || btn.disabled) return;
     const r = btn.getBoundingClientRect();
     const rip = document.createElement('span');
     rip.className = 'btn-ripple';
@@ -174,6 +175,7 @@ function setupRipple() {
 }
 
 export function initEffects() {
+  if (root.dataset.fx === 'on') return;
   root.dataset.fx = 'on';
   setupScrollProgress();
   setupSpotlight();

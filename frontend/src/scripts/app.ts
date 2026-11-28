@@ -47,8 +47,8 @@ function renderClips() {
     clipsList.innerHTML = `<div class="empty muted">Belum ada clip yang cocok. Simpan URL atau teks untuk mulai.</div>`;
     return;
   }
-  clipsList.innerHTML = filtered.map((c) => `
-    <article class="clip-card reveal fx-border" data-id="${esc(c.id)}">
+  clipsList.innerHTML = filtered.map((c, i) => `
+    <article class="clip-card reveal fx-border" style="transition-delay:${Math.min(i,8)*35}ms" data-id="${esc(c.id)}">
       <div class="clip-top">
         <div style="min-width:0">
           <div class="clip-title">${esc(c.title || 'Untitled clip')}</div>
@@ -207,8 +207,8 @@ function bindEvents() {
 function injectStyles() {
   const style = document.createElement('style');
   style.textContent = `
-    .clip-card,.rule-card,.empty{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem;transition:transform .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
-    .clip-card:hover,.rule-card:hover{transform:translateY(-1px);border-color:rgba(124,140,255,.22)}
+    .clip-card,.rule-card,.empty{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem;transition:box-shadow .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
+    
     .clip-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
     .clip-title{font-size:1.02rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
     .clip-meta{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem;align-items:center}

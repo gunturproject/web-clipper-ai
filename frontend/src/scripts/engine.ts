@@ -140,10 +140,11 @@ function fpsLoop(ts: number) {
     const fps = (frames * 1000) / delta;
     frames = 0;
     lastFpsTs = ts;
-    if (fps < 45) lowFpsStreak++; else lowFpsStreak = Math.max(0, lowFpsStreak - 1);
+    const base = deviceBaseline();
+    if (fps < 42) lowFpsStreak++; else lowFpsStreak = Math.max(0, lowFpsStreak - 1);
     if (lowFpsStreak >= 2 && targetMode === 'high') setTarget('medium');
-    if (lowFpsStreak >= 4 && targetMode !== 'low') setTarget('low');
-    if (fps > 55 && lowFpsStreak === 0) setTarget(deviceBaseline());
+    if (lowFpsStreak >= 5 && targetMode !== 'low') setTarget('low');
+    if (fps > 52 && lowFpsStreak === 0) setTarget(base);
   }
   fpsRaf = requestAnimationFrame(fpsLoop);
 }

@@ -153,8 +153,9 @@ import Base from '../layouts/Base.astro';
   .filters { display:grid; grid-template-columns: minmax(0,1fr) 180px; gap:.6rem; width:min(520px,100%); }
   .clips-list { display:grid; gap:.9rem; }
   .small { font-size:.85rem; }
-  .settings-dialog { border:none; border-radius: 16px; color: var(--text); padding: 1.2rem; max-width: calc(100vw - 1rem); }
+  .settings-dialog { border:1px solid var(--border); border-radius: 16px; color: var(--text); padding: 1.2rem; max-width: min(560px, calc(100vw - 1rem)); width:100%; background: var(--bg-soft); }
   .settings-dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(3px); }
+  [data-theme="light"] .settings-dialog { background: #fff; }
   @media (max-width: 980px) {
     .main-grid { grid-template-columns: 1fr; }
     .compose, .side, .clips { grid-column: auto; grid-row: auto; }
