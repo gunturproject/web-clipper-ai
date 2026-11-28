@@ -9,3 +9,6 @@ data/
 *.log
 .DS_Store
 tmp/
+
+.vercel/
+frontend/.vercel/
