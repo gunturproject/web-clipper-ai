@@ -1,129 +1,190 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="ClipperAI - AI Web Clipper">
+<Base title="ClipperAI — AI Web Clipper">
   <div class="aurora"></div>
-  <div class="bg-orb orb-a"></div>
-  <div class="bg-orb orb-b"></div>
   <div class="grid-mesh"></div>
-  <header class="container header">
-    <div class="brand">
-      <div class="logo">C</div>
-      <div>
-        <div class="brand-name">ClipperAI</div>
-        <div class="muted brand-sub">Web clipper cerdas • OpenAI + Gemini • Rust-secured API</div>
-      </div>
-    </div>
-    <div class="header-actions">
-      <button id="themeBtn" class="btn" title="Ganti tema">Tema</button>
-      <a class="btn" href="/admin">Admin</a>
-      <button id="settingsBtn" class="btn">API Key App</button>
-    </div>
-  </header>
 
-  <main class="container main-grid">
-    <section class="glass panel compose reveal fx-border">
-      <div class="panel-head">
-        <div>
-          <h1><span class="grad-text">Simpan, ringkas, dan otomasi klip web</span></h1>
-          <p class="muted">Tempel URL atau teks. AI akan merangkum, mengekstrak poin penting, tag, dan action items.</p>
+  <div class="app-shell container">
+    <!-- Top Nav -->
+    <nav class="topnav reveal">
+      <div class="brand">
+        <div class="logo-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l-6.5 6.5a3.5 3.5 0 1 0 5 5L20 12"/><path d="M9 17l6.5-6.5a3.5 3.5 0 1 0-5-5L4 12"/></svg>
         </div>
-        <div id="healthBadge" class="badge">Memeriksa API...</div>
+        <span class="brand-name">Clipper<span class="brand-accent">AI</span></span>
+        <span class="badge nav-badge">Beta</span>
       </div>
+      <div class="nav-right">
+        <div id="healthBadge" class="status-pill"><span class="status-dot"></span><span class="status-text">Checking...</span></div>
+        <button id="themeBtn" class="btn btn-ghost btn-icon" title="Toggle theme" aria-label="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a class="btn btn-ghost" href="/admin">Admin</a>
+        <button id="settingsBtn" class="btn btn-primary btn-sm">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          Keys
+        </button>
+      </div>
+    </nav>
 
-      <form id="clipForm" class="grid" style="gap:.85rem;">
-        <div class="two-col">
-          <label class="field">
-            <span>URL (opsional)</span>
-            <input id="url" class="input" type="url" placeholder="https://contoh.com/artikel" />
-          </label>
-          <label class="field">
-            <span>Judul (opsional)</span>
-            <input id="title" class="input" type="text" placeholder="Judul clip" maxlength="180" />
-          </label>
+    <!-- Hero / Stats -->
+    <section class="hero reveal">
+      <div class="hero-copy">
+        <p class="eyebrow">AI-Powered Knowledge Capture</p>
+        <h1>Capture the web.<br/><span class="grad-text">Understand it instantly.</span></h1>
+        <p class="hero-desc">Simpan URL atau teks, ringkas dengan OpenAI/Gemini, dan kelola klip dengan auto-rules. Aman, cepat, dan modern.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card glass fx-border">
+          <div class="stat-icon si-purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+          <div><div class="stat-value" id="statClips">0</div><div class="stat-label">Total Clips</div></div>
         </div>
-        <label class="field">
-          <span>Konten / catatan</span>
-          <textarea id="content" class="textarea" placeholder="Tempel teks, highlight, atau catatan. Jika URL diisi dan konten kosong, backend akan mencoba mengambil konten halaman."></textarea>
-        </label>
-        <div class="three-col">
+        <div class="stat-card glass fx-border">
+          <div class="stat-icon si-green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div><div class="stat-value" id="statRules">0</div><div class="stat-label">Active Rules</div></div>
+        </div>
+        <div class="stat-card glass fx-border">
+          <div class="stat-icon si-blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <div><div class="stat-value" id="statAI">—</div><div class="stat-label">AI Providers</div></div>
+        </div>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Compose -->
+      <section class="glass panel compose reveal fx-border">
+        <div class="panel-head">
+          <div class="panel-title-row">
+            <div class="panel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+            <div>
+              <h2>New Clip</h2>
+              <p class="muted small">Capture URL atau teks, biarkan AI merangkum</p>
+            </div>
+          </div>
+        </div>
+
+        <form id="clipForm" class="grid" style="gap:.9rem;">
+          <div class="two-col">
+            <label class="field">
+              <span>Source URL</span>
+              <input id="url" class="input" type="url" placeholder="https://example.com/article" />
+            </label>
+            <label class="field">
+              <span>Title <span class="muted">(optional)</span></span>
+              <input id="title" class="input" type="text" placeholder="Custom title" maxlength="180" />
+            </label>
+          </div>
           <label class="field">
-            <span>Provider AI</span>
-            <select id="provider" class="select">
-              <option value="">Auto (tersedia)</option>
+            <span>Content / Notes</span>
+            <textarea id="content" class="textarea" placeholder="Paste text, highlights, or notes. If URL is provided and content is empty, backend will fetch the page."></textarea>
+          </label>
+          <div class="compose-footer">
+            <div class="compose-options">
+              <label class="field compact-field">
+                <span>AI Provider</span>
+                <select id="provider" class="select">
+                  <option value="">Auto</option>
+                  <option value="openai">OpenAI</option>
+                  <option value="gemini">Gemini</option>
+                </select>
+              </label>
+              <label class="check-toggle">
+                <input id="autoSummarize" type="checkbox" checked />
+                <span class="check-ui"></span>
+                <span>Auto summarize</span>
+              </label>
+            </div>
+            <button class="btn btn-primary" type="submit" id="saveBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              Save Clip
+            </button>
+          </div>
+          <div id="formMsg" class="msg muted"></div>
+        </form>
+      </section>
+
+      <!-- Rules Sidebar -->
+      <aside class="glass panel side reveal fx-border">
+        <div class="panel-head">
+          <div class="panel-title-row">
+            <div class="panel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+            <div><h2>Auto Rules</h2><p class="muted small">Scheduled capture</p></div>
+          </div>
+        </div>
+        <form id="ruleForm" class="grid" style="gap:.65rem;">
+          <input id="ruleName" class="input" placeholder="Rule name" required maxlength="80" />
+          <input id="ruleUrl" class="input" type="url" placeholder="https://site.com/feed" required />
+          <input id="ruleKeywords" class="input" placeholder="keywords, comma separated" />
+          <div class="two-col">
+            <select id="ruleProvider" class="select">
               <option value="openai">OpenAI</option>
               <option value="gemini">Gemini</option>
             </select>
-          </label>
-          <label class="field toggle-field">
-            <span>Ringkas otomatis</span>
-            <div class="toggle-row"><input id="autoSummarize" type="checkbox" checked /> <small class="muted">Gunakan AI saat menyimpan</small></div>
-          </label>
-          <div class="field" style="justify-content:end;">
-            <button class="btn btn-primary" type="submit" id="saveBtn">Simpan Clip</button>
+            <input id="ruleInterval" class="input" type="number" min="5" max="1440" value="60" title="Interval (minutes)" />
+          </div>
+          <button class="btn" type="submit">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Rule
+          </button>
+        </form>
+        <div class="rules-divider"></div>
+        <div id="rulesList" class="rules-list"></div>
+      </aside>
+
+      <!-- Clips -->
+      <section class="glass panel clips reveal fx-border">
+        <div class="panel-head clips-head">
+          <div class="panel-title-row">
+            <div class="panel-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+            <div><h2>Your Clips</h2><p class="muted small" id="clipsMeta">0 clips</p></div>
+          </div>
+          <div class="filters">
+            <div class="search-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input id="search" class="input search-input" placeholder="Search clips..." />
+            </div>
+            <select id="filterProvider" class="select">
+              <option value="">All providers</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+            </select>
           </div>
         </div>
-        <div id="formMsg" class="msg muted"></div>
-      </form>
-    </section>
+        <div id="clipsList" class="clips-list"></div>
+      </section>
+    </main>
 
-    <aside class="glass panel side reveal fx-border">
-      <div class="panel-head"><h2>Auto Clipper</h2><span class="muted small">Rules</span></div>
-      <form id="ruleForm" class="grid" style="gap:.65rem;">
-        <input id="ruleName" class="input" placeholder="Nama rule" required maxlength="80" />
-        <input id="ruleUrl" class="input" type="url" placeholder="https://site.com/feed-or-page" required />
-        <input id="ruleKeywords" class="input" placeholder="keyword1, keyword2" />
-        <div class="two-col">
-          <select id="ruleProvider" class="select">
-            <option value="openai">OpenAI</option>
-            <option value="gemini">Gemini</option>
-          </select>
-          <input id="ruleInterval" class="input" type="number" min="5" max="1440" value="60" />
-        </div>
-        <button class="btn" type="submit">Tambah Rule</button>
-      </form>
-      <div id="rulesList" class="rules-list"></div>
-    </aside>
-
-    <section class="glass panel clips reveal fx-border">
-      <div class="panel-head clips-head">
-        <div>
-          <h2>Clips</h2>
-          <p class="muted small" id="clipsMeta">0 clip</p>
-        </div>
-        <div class="filters">
-          <input id="search" class="input" placeholder="Cari judul, isi, tag..." />
-          <select id="filterProvider" class="select">
-            <option value="">Semua provider</option>
-            <option value="openai">OpenAI</option>
-            <option value="gemini">Gemini</option>
-          </select>
-        </div>
-      </div>
-      <div id="clipsList" class="clips-list"></div>
-    </section>
-  </main>
+    <footer class="site-footer muted small">
+      <span>ClipperAI — secure AI web clipper</span>
+      <span>Rust backend • Astro frontend</span>
+    </footer>
+  </div>
 
   <dialog id="settingsDialog" class="settings-dialog glass">
-    <form method="dialog" class="grid" style="gap:.8rem; min-width:min(92vw,460px);">
-      <h3>Pengaturan Aplikasi</h3>
-      <p class="muted small">Jika backend memakai <code>APP_API_KEY</code>, masukkan key app di sini. Key app disimpan lokal di browser Anda.</p>
-      <input id="appKeyInput" class="input" placeholder="X-API-Key (opsional)" />
-
-      <hr style="border:none;border-top:1px solid var(--border);margin:.2rem 0;">
-      <h4 style="margin:0">Simpan API Key AI (terenkripsi)</h4>
-      <p class="muted small">Key AI akan dikirim ke backend dan disimpan terenkripsi berlapis. Admin hanya melihat metadata (provider, last4, fingerprint), bukan isi key.</p>
-      <label class="field"><span>Provider</span>
-        <select id="secretProvider" class="select"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="other">Other</option></select>
-      </label>
-      <label class="field"><span>Label</span><input id="secretName" class="input" placeholder="Contoh: Key utama" /></label>
+    <form method="dialog" class="grid" style="gap:.9rem; min-width:min(92vw,480px);">
+      <div>
+        <h3 style="margin:0">Settings</h3>
+        <p class="muted small" style="margin:.25rem 0 0">Kelola API key aplikasi dan simpan key AI terenkripsi.</p>
+      </div>
+      <label class="field"><span>App API Key (X-API-Key)</span><input id="appKeyInput" class="input" placeholder="Optional, for protected backend" /></label>
+      <div style="display:flex; justify-content:flex-end;"><button id="saveKeyBtn" class="btn" value="default">Save App Key</button></div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:0;">
+      <div>
+        <h4 style="margin:0;font-size:.95rem">Encrypted AI Key Storage</h4>
+        <p class="muted small" style="margin:.25rem 0 0">Disimpan terenkripsi di backend (AES-256-GCM). Admin hanya melihat metadata.</p>
+      </div>
+      <div class="two-col">
+        <label class="field"><span>Provider</span><select id="secretProvider" class="select"><option value="openai">OpenAI</option><option value="gemini">Gemini</option><option value="other">Other</option></select></label>
+        <label class="field"><span>Label</span><input id="secretName" class="input" placeholder="My key" /></label>
+      </div>
       <label class="field"><span>API Key</span><input id="secretValue" class="input" type="password" placeholder="sk-..." autocomplete="off" /></label>
       <div style="display:flex; gap:.5rem; justify-content:flex-end; flex-wrap:wrap;">
-        <button class="btn" value="cancel">Tutup</button>
-        <button id="saveKeyBtn" class="btn" value="default">Simpan App Key</button>
-        <button id="saveSecretBtn" class="btn btn-primary" value="default">Simpan ke Database</button>
+        <button class="btn" value="cancel">Close</button>
+        <button id="saveSecretBtn" class="btn btn-primary" value="default">Save Encrypted</button>
       </div>
-      <p id="settingsMsg" class="muted small"></p>
+      <p id="settingsMsg" class="muted small" style="margin:0;min-height:1.2em"></p>
     </form>
   </dialog>
 
@@ -133,61 +194,113 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style>
-  .bg-orb { position: fixed; border-radius: 50%; filter: blur(40px); pointer-events: none; z-index: -1; transform: translate3d(0,0,0); contain: strict; }
-  .orb-a { width: 280px; height: 280px; top: -60px; left: -40px; background: rgba(124,140,255,.22); }
-  .orb-b { width: 320px; height: 320px; right: -80px; top: 140px; background: rgba(93,225,193,.16); }
-  .header { display:flex; align-items:center; justify-content:space-between; padding: 1.2rem 0; gap:1rem; }
-  .brand { display:flex; align-items:center; gap:.8rem; min-width: 0; }
-  .logo { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; font-weight:800; color:white; background:linear-gradient(135deg,var(--primary),#63a3ff); box-shadow:0 10px 30px rgba(124,140,255,.35); flex: 0 0 auto; }
-  .brand-name { font-weight:800; font-size:1.2rem; letter-spacing:-.02em; }
-  .brand-sub { font-size:.85rem; line-height: 1.35; }
-  .header-actions { display:flex; gap:.6rem; flex-wrap: wrap; }
-  .main-grid { display:grid; grid-template-columns: minmax(0,1.7fr) minmax(0,1fr); gap:1rem; padding-bottom: 2rem; align-items: start; }
-  .panel { border-radius: var(--radius); padding: 1.2rem; min-width: 0; }
-  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
-  h1 { margin:0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); line-height:1.15; letter-spacing:-.03em; text-wrap: balance; }
-  h2, h3 { margin:0; letter-spacing:-.02em; }
-  p { margin:.35rem 0 0; }
+  .app-shell { padding: 1.25rem 0 2.5rem; position: relative; }
+  /* Nav */
+  .topnav { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding: .5rem 0 1.5rem; }
+  .brand { display:flex; align-items:center; gap:.6rem; font-weight: 700; font-size: 1.15rem; letter-spacing:-.02em; }
+  .logo-mark { width:38px; height:38px; border-radius:12px; display:grid; place-items:center; color:white;
+    background: linear-gradient(135deg, var(--primary), #6f93ff); box-shadow: 0 8px 24px rgba(139,124,255,.35); }
+  .brand-accent { color: var(--primary); }
+  .nav-badge { font-size:.65rem; padding:.15rem .45rem; text-transform:uppercase; letter-spacing:.04em; }
+  .nav-right { display:flex; align-items:center; gap:.5rem; }
+  .btn-icon { width:42px; padding:0; }
+  .btn-sm { padding: .55rem .9rem; min-height: 38px; font-size:.82rem; }
+  .status-pill { display:flex; align-items:center; gap:.5rem; padding:.45rem .75rem; border-radius:999px; font-size:.75rem; color:var(--muted); background:var(--surface); border:1px solid var(--border); white-space:nowrap; }
+  .status-dot { width:7px; height:7px; border-radius:50%; background: var(--muted-2); box-shadow: 0 0 0 3px rgba(145,152,179,.15); }
+  .status-pill.ok .status-dot { background: var(--primary-2); box-shadow: 0 0 0 3px rgba(94,226,194,.18); }
+  .status-pill.err .status-dot { background: var(--danger); box-shadow: 0 0 0 3px rgba(255,114,143,.15); }
+  .icon-moon { display:none; }
+  [data-theme="light"] .icon-sun { display:none; }
+  [data-theme="light"] .icon-moon { display:block; }
+
+  /* Hero */
+  .hero { display:grid; grid-template-columns: 1fr auto; gap:2rem; align-items:end; padding: .5rem 0 1.75rem; }
+  .eyebrow { font-size:.75rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--primary); margin:0 0 .75rem; display:flex; align-items:center; gap:.5rem; }
+  .eyebrow::before { content:""; width:24px; height:1px; background:var(--primary); }
+  h1 { margin:0; font-size: clamp(2rem, 4.5vw, 3.25rem); line-height:1.1; letter-spacing:-.035em; font-weight:750; }
+  .hero-desc { margin:.9rem 0 0; max-width: 560px; color: var(--muted); font-size: 1rem; line-height:1.7; }
+  .stats-row { display:flex; gap:.75rem; }
+  .stat-card { display:flex; align-items:center; gap:.85rem; padding: 1rem 1.25rem; border-radius: 16px; min-width: 150px; }
+  .stat-icon { width:40px; height:40px; border-radius:12px; display:grid; place-items:center; flex-shrink:0; }
+  .si-purple { background: rgba(139,124,255,.14); color: var(--primary); }
+  .si-green { background: rgba(94,226,194,.12); color: var(--primary-2); }
+  .si-blue { background: rgba(111,147,255,.12); color: #7ea2ff; }
+  .stat-value { font-size: 1.35rem; font-weight: 750; letter-spacing:-.03em; line-height:1; }
+  .stat-label { font-size:.75rem; color:var(--muted); margin-top:.3rem; white-space:nowrap; }
+
+  /* Main grid */
+  .main-grid { display:grid; grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); gap:1rem; align-items:start; }
+  .panel { border-radius: var(--radius); padding: 1.4rem; min-width: 0; }
+  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1.25rem; }
+  .panel-title-row { display:flex; align-items:flex-start; gap:.75rem; }
+  .panel-icon { width:36px; height:36px; border-radius:10px; display:grid; place-items:center; background:var(--primary-soft); color:var(--primary); flex-shrink:0; margin-top:1px; }
+  .panel-head h2 { margin:0; font-size:1.05rem; font-weight:650; letter-spacing:-.02em; }
+  .panel-head p { margin:.15rem 0 0; }
   .compose { grid-column: 1; }
-  .side { grid-column: 2; grid-row: span 2; align-self:start; position: sticky; top: 1rem; }
+  .side { grid-column: 2; grid-row: span 2; position: sticky; top: 1rem; }
   .clips { grid-column: 1; }
-  .two-col, .three-col { display:grid; gap:.75rem; }
-  .two-col { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .three-col { grid-template-columns: repeat(2, minmax(0,1fr)) auto; align-items:end; }
-  .field { display:flex; flex-direction:column; gap:.35rem; font-size:.9rem; min-width: 0; }
-  .field > span { color: var(--muted); font-size:.8rem; }
-  .toggle-field { justify-content: end; }
-  .toggle-row { display:flex; gap:.6rem; align-items:center; min-height:46px; padding:0 .2rem; }
-  .toggle-row input { width: 18px; height: 18px; accent-color: var(--primary); }
-  .msg { min-height: 1.2em; font-size: .9rem; }
-  .rules-list { margin-top:1rem; display:grid; gap:.7rem; max-height: 60vh; overflow:auto; padding-right:.2rem; overscroll-behavior: contain; }
+
+  .two-col { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.75rem; }
+  .field { display:flex; flex-direction:column; gap:.4rem; min-width:0; }
+  .field > span { font-size:.78rem; font-weight:550; color: var(--muted); }
+  .compact-field { min-width: 160px; }
+  .compose-footer { display:flex; align-items:flex-end; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+  .compose-options { display:flex; align-items:flex-end; gap:1rem; flex-wrap:wrap; }
+  .check-toggle { display:flex; align-items:center; gap:.55rem; font-size:.85rem; color:var(--text-soft); cursor:pointer; min-height:44px; padding-bottom:.1rem; user-select:none; }
+  .check-toggle input { position:absolute; opacity:0; width:1px; height:1px; }
+  .check-ui { width:36px; height:20px; border-radius:99px; background: rgba(255,255,255,.12); border:1px solid var(--border); position:relative; transition: .2s var(--ease); flex-shrink:0; }
+  .check-ui::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:white; transition: .2s var(--ease); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .check-toggle input:checked + .check-ui { background: var(--primary); border-color: var(--primary); }
+  .check-toggle input:checked + .check-ui::after { transform: translateX(16px); }
+  .check-toggle input:focus-visible + .check-ui { outline:2px solid rgba(139,124,255,.6); outline-offset:2px; }
+  .msg { min-height:1.25em; font-size:.85rem; }
+
+  .rules-divider { height:1px; background: var(--border); margin: 1rem 0; }
+  .rules-list { display:grid; gap:.65rem; max-height: 55vh; overflow:auto; padding-right:2px; overscroll-behavior: contain; }
+
   .clips-head { align-items:end; }
-  .filters { display:grid; grid-template-columns: minmax(0,1fr) 180px; gap:.6rem; width:min(520px,100%); }
-  .clips-list { display:grid; gap:.9rem; }
-  .small { font-size:.85rem; }
-  .settings-dialog { border:1px solid var(--border); border-radius: 16px; color: var(--text); padding: 1.2rem; max-width: min(560px, calc(100vw - 1rem)); width:100%; background: var(--bg-soft); }
-  .settings-dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(3px); }
+  .filters { display:flex; gap:.6rem; width:min(480px,100%); }
+  .search-wrap { position:relative; flex:1; }
+  .search-wrap svg { position:absolute; left:.85rem; top:50%; transform:translateY(-50%); color:var(--muted-2); pointer-events:none; }
+  .search-input { padding-left: 2.4rem !important; }
+  .filters .select { width: 160px; flex-shrink:0; }
+  .clips-list { display:grid; gap:.85rem; }
+
+  .site-footer { display:flex; justify-content:space-between; gap:1rem; padding: 2rem 0 0; font-size:.78rem; }
+  .small { font-size:.82rem; }
+
+  .settings-dialog { border:1px solid var(--border-strong); border-radius: 20px; color: var(--text); padding: 1.5rem; width:min(560px, calc(100vw - 1.5rem)); background: var(--bg-elev); box-shadow: var(--shadow); }
+  .settings-dialog::backdrop { background: rgba(0,0,0,.55); backdrop-filter: blur(4px); }
   [data-theme="light"] .settings-dialog { background: #fff; }
+
+  @media (max-width: 1060px) {
+    .hero { grid-template-columns: 1fr; gap:1.25rem; }
+    .stats-row { flex-wrap:wrap; }
+    .stat-card { flex:1; min-width: 140px; }
+  }
   @media (max-width: 980px) {
     .main-grid { grid-template-columns: 1fr; }
     .compose, .side, .clips { grid-column: auto; grid-row: auto; }
-    .side { order: 3; position: static; }
-    .rules-list { max-height: 40vh; }
+    .side { position: static; }
+    .rules-list { max-height: 320px; }
   }
   @media (max-width: 720px) {
-    .header { flex-direction:column; align-items:stretch; padding: 1rem 0 .75rem; }
-    .header-actions { justify-content:stretch; display:grid; grid-template-columns: 1fr 1fr; }
-    .header-actions .btn { width: 100%; }
-    .panel { padding: 1rem; border-radius: 16px; }
-    .panel-head { flex-direction: column; align-items: stretch; }
-    .two-col, .three-col, .filters { grid-template-columns: 1fr; }
-    .three-col .field:last-child .btn { width: 100%; }
-    .clips-head .filters { width: 100%; }
-    .bg-orb { filter: blur(28px); opacity: .75; }
+    .topnav { flex-wrap:wrap; }
+    .nav-right { width:100%; justify-content:flex-end; flex-wrap:wrap; }
+    .status-pill { order: 10; width:100%; justify-content:center; }
+    h1 { font-size: 2rem; }
+    .hero-desc { font-size: .95rem; }
+    .panel { padding: 1.1rem; border-radius: 16px; }
+    .two-col, .filters { grid-template-columns: 1fr; flex-direction:column; }
+    .filters .select { width:100%; }
+    .compose-footer { flex-direction:column; align-items:stretch; }
+    .compose-options { width:100%; justify-content:space-between; }
+    .compose-footer .btn-primary { width:100%; }
+    .site-footer { flex-direction:column; text-align:center; gap:.25rem; }
   }
-  @media (max-width: 420px) {
-    .brand-sub { font-size: .8rem; }
-    .header-actions { grid-template-columns: 1fr; }
-    .badge { white-space: normal; }
+  @media (max-width: 480px) {
+    .stats-row { flex-direction:column; }
+    .stat-card { min-width: 0; }
+    .nav-right .btn-ghost[href="/admin"] { display:none; }
   }
 </style>

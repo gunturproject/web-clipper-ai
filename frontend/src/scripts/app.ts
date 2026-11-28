@@ -10,6 +10,9 @@ const rulesList = $('rulesList');
 const formMsg = $('formMsg');
 const healthBadge = $('healthBadge');
 const clipsMeta = $('clipsMeta');
+const statClips = $('statClips');
+const statRules = $('statRules');
+const statAI = $('statAI');
 
 let clips: Clip[] = [];
 let rules: AutoRule[] = [];
@@ -29,9 +32,9 @@ function setMsg(text: string, ok = false) {
   formMsg.style.color = ok ? 'var(--primary-2)' : 'var(--muted)';
 }
 function providerBadge(p?: string | null) {
-  if (!p) return '<span class="badge">No AI</span>';
-  const color = p === 'gemini' ? 'background:rgba(93,225,193,.14);border-color:rgba(93,225,193,.25)' : '';
-  return `<span class="badge" style="${color}">${esc(p)}</span>`;
+  if (!p) return '<span class="badge badge-neutral">No AI</span>';
+  const cls = p === 'gemini' ? 'badge-gemini' : 'badge-openai';
+  return `<span class="badge ${cls}">${esc(p)}</span>`;
 }
 
 function renderClips() {
@@ -42,32 +45,40 @@ function renderClips() {
     const hay = `${c.title} ${c.excerpt} ${c.summary || ''} ${c.tags.join(' ')} ${c.url || ''}`.toLowerCase();
     return (!q || hay.includes(q)) && (!fp || c.provider === fp);
   });
-  if (clipsMeta) clipsMeta.textContent = `${filtered.length} clip`;
+  if (clipsMeta) clipsMeta.textContent = `${filtered.length} clip${filtered.length !== 1 ? 's' : ''}`;
+  if (statClips) statClips.textContent = String(clips.length);
   if (!filtered.length) {
-    clipsList.innerHTML = `<div class="empty muted">Belum ada clip yang cocok. Simpan URL atau teks untuk mulai.</div>`;
+    clipsList.innerHTML = `
+      <div class="empty-state reveal">
+        <div class="empty-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg></div>
+        <div class="empty-title">No clips found</div>
+        <p class="muted small">Simpan URL atau teks untuk mulai membuat klip AI Anda.</p>
+      </div>`;
     return;
   }
   clipsList.innerHTML = filtered.map((c, i) => `
-    <article class="clip-card reveal fx-border" style="transition-delay:${Math.min(i,8)*35}ms" data-id="${esc(c.id)}">
+    <article class="clip-card reveal fx-border" style="transition-delay:${Math.min(i,8)*40}ms" data-id="${esc(c.id)}">
       <div class="clip-top">
-        <div style="min-width:0">
+        <div style="min-width:0;flex:1">
           <div class="clip-title">${esc(c.title || 'Untitled clip')}</div>
-          <div class="muted small clip-meta">
+          <div class="clip-meta">
             ${providerBadge(c.provider)}
-            <span class="badge">${esc(c.source)}</span>
-            <span>${esc(fmtDate(c.created_at))}</span>
-            ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="clip-link">Buka sumber</a>` : ''}
+            <span class="badge badge-neutral">${esc(c.source)}</span>
+            <span class="meta-date">${esc(fmtDate(c.created_at))}</span>
+            ${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer" class="clip-link">Source ↗</a>` : ''}
           </div>
         </div>
         <div class="clip-actions">
-          <button class="btn" data-action="summarize" data-provider="openai">OpenAI</button>
-          <button class="btn" data-action="summarize" data-provider="gemini">Gemini</button>
-          <button class="btn btn-danger" data-action="delete">Hapus</button>
+          <button class="btn btn-ghost btn-xs" data-action="summarize" data-provider="openai" title="Summarize with OpenAI">OpenAI</button>
+          <button class="btn btn-ghost btn-xs" data-action="summarize" data-provider="gemini" title="Summarize with Gemini">Gemini</button>
+          <button class="btn btn-ghost btn-xs btn-danger" data-action="delete" title="Delete clip">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          </button>
         </div>
       </div>
-      ${c.summary ? `<p class="clip-summary">${esc(c.summary)}</p>` : `<p class="muted clip-summary">${esc(c.excerpt || '')}</p>`}
-      ${c.key_points?.length ? `<div class="section"><div class="section-title">Poin penting</div><ul>${c.key_points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
-      ${c.action_items?.length ? `<div class="section"><div class="section-title">Action items</div><ul>${c.action_items.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+      ${c.summary ? `<p class="clip-summary">${esc(c.summary)}</p>` : `<p class="clip-summary muted">${esc(c.excerpt || '')}</p>`}
+      ${c.key_points?.length ? `<div class="section"><div class="section-title">Key Points</div><ul>${c.key_points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
+      ${c.action_items?.length ? `<div class="section"><div class="section-title">Action Items</div><ul>${c.action_items.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : ''}
       ${c.tags?.length ? `<div class="tags">${c.tags.map((t) => `<span class="tag">#${esc(t)}</span>`).join('')}</div>` : ''}
     </article>
   `).join('');
@@ -75,28 +86,31 @@ function renderClips() {
 
 function renderRules() {
   if (!rulesList) return;
+  if (statRules) statRules.textContent = String(rules.filter(r => r.enabled).length);
   if (!rules.length) {
-    rulesList.innerHTML = `<div class="muted small">Belum ada rule. Tambahkan URL untuk auto clip.</div>`;
+    rulesList.innerHTML = `<div class="empty-state small-empty reveal"><p class="muted small" style="margin:0;text-align:center;padding:.5rem 0">Belum ada rule. Tambahkan URL untuk auto clip.</p></div>`;
     return;
   }
   rulesList.innerHTML = rules.map((r, i) => `
-    <div class="rule-card reveal fx-border" style="transition-delay:${Math.min(i,8)*35}ms" data-rule-id="${esc(r.id)}">
-      <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:start;">
-        <div style="min-width:0">
-          <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</div>
-          <div class="muted small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.url)}</div>
+    <div class="rule-card reveal fx-border" style="transition-delay:${Math.min(i,8)*40}ms" data-rule-id="${esc(r.id)}">
+      <div class="rule-top">
+        <div style="min-width:0;flex:1">
+          <div class="rule-name">${esc(r.name)}</div>
+          <div class="rule-url muted small">${esc(r.url)}</div>
         </div>
-        <span class="badge" style="${r.enabled ? '' : 'opacity:.55'}">${r.enabled ? 'aktif' : 'off'}</span>
+        <span class="status-dot-sm ${r.enabled ? 'on' : 'off'}" title="${r.enabled ? 'Active' : 'Paused'}"></span>
       </div>
-      <div class="muted small" style="margin-top:.35rem;display:flex;gap:.4rem;flex-wrap:wrap;">
-        <span class="badge">${esc(r.provider)}</span>
-        <span class="badge">${r.interval_minutes}m</span>
-        ${r.keywords.slice(0,3).map((k) => `<span class="badge">${esc(k)}</span>`).join('')}
+      <div class="rule-meta">
+        <span class="badge badge-neutral">${esc(r.provider)}</span>
+        <span class="badge badge-neutral">${r.interval_minutes}m</span>
+        ${r.keywords.slice(0,2).map((k) => `<span class="badge badge-neutral">${esc(k)}</span>`).join('')}
       </div>
-      <div class="muted small" style="margin-top:.35rem;">Last: ${esc(fmtDate(r.last_run_at))} ${r.last_status ? `• ${esc(r.last_status)}` : ''}</div>
-      <div style="display:flex;gap:.4rem;margin-top:.55rem;">
-        <button class="btn" data-rule-action="toggle">${r.enabled ? 'Pause' : 'Aktifkan'}</button>
-        <button class="btn btn-danger" data-rule-action="delete">Hapus</button>
+      <div class="rule-foot">
+        <span class="muted small" style="font-size:.72rem">${r.last_status ? esc(r.last_status) : 'Never run'}</span>
+        <div style="display:flex;gap:.35rem;">
+          <button class="btn btn-ghost btn-xs" data-rule-action="toggle">${r.enabled ? 'Pause' : 'Resume'}</button>
+          <button class="btn btn-ghost btn-xs btn-danger" data-rule-action="delete">Del</button>
+        </div>
       </div>
     </div>
   `).join('');
@@ -106,10 +120,18 @@ async function loadHealth() {
   try {
     const h = await api.health();
     if (healthBadge) {
-      const p = [h.providers.openai ? 'OpenAI' : null, h.providers.gemini ? 'Gemini' : null].filter(Boolean).join(' + ') || 'No AI key';
-      healthBadge.textContent = `API ${h.status} • ${p}`;
+      const providers = [h.providers.openai ? 'OpenAI' : null, h.providers.gemini ? 'Gemini' : null].filter(Boolean);
+      healthBadge.className = 'status-pill ok';
+      healthBadge.innerHTML = `<span class="status-dot"></span><span class="status-text">${providers.join(' + ') || 'Online'}</span>`;
+      if (statAI) statAI.textContent = String(providers.length || 0);
     }
-  } catch { if (healthBadge) healthBadge.textContent = 'API offline'; }
+  } catch {
+    if (healthBadge) {
+      healthBadge.className = 'status-pill err';
+      healthBadge.innerHTML = `<span class="status-dot"></span><span class="status-text">Offline</span>`;
+    }
+    if (statAI) statAI.textContent = '0';
+  }
 }
 async function loadClips() { clips = (await api.listClips()).items; renderClips(); }
 async function loadRules() { rules = (await api.listRules()).items; renderRules(); }
@@ -159,7 +181,7 @@ function bindEvents() {
       auto_summarize: (($('autoSummarize') as HTMLInputElement | null)?.checked ?? true),
     };
     if (!payload.url && !payload.content) { setMsg('Isi URL atau konten terlebih dahulu.'); return; }
-    if (btn) { btn.disabled = true; btn.textContent = 'Menyimpan...'; }
+    if (btn) { btn.disabled = true; btn.innerHTML = 'Saving...'; }
     setMsg('Memproses clip...');
     try {
       await api.createClip(payload);
@@ -168,7 +190,7 @@ function bindEvents() {
       setMsg('Clip tersimpan.', true);
       await loadClips();
     } catch (err) { setMsg(err instanceof Error ? err.message : 'Gagal menyimpan clip'); }
-    finally { if (btn) { btn.disabled = false; btn.textContent = 'Simpan Clip'; } }
+    finally { if (btn) { btn.disabled = false; btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> Save Clip'; } }
   });
   $('search')?.addEventListener('input', renderClips);
   $('filterProvider')?.addEventListener('change', renderClips);
@@ -223,21 +245,40 @@ function bindEvents() {
 function injectStyles() {
   const style = document.createElement('style');
   style.textContent = `
-    .clip-card,.rule-card,.empty{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem;transition:box-shadow .2s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
-    
+    .clip-card,.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.15rem;transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)}
+    .clip-card:hover,.rule-card:hover{border-color:var(--border-strong);background:rgba(255,255,255,.04)}
+    [data-theme="light"] .clip-card,[data-theme="light"] .rule-card{background:rgba(255,255,255,.6)}
+    [data-theme="light"] .clip-card:hover,[data-theme="light"] .rule-card:hover{background:#fff}
     .clip-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
-    .clip-title{font-size:1.02rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
-    .clip-meta{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.45rem;align-items:center}
-    .clip-link{color:var(--primary);text-decoration:none}
-    .clip-actions{display:flex;gap:.45rem;flex-wrap:wrap;justify-content:flex-end}
-    .clip-actions .btn{padding:.45rem .65rem;font-size:.82rem;min-height:38px}
-    .clip-summary{margin:.8rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-    .section{margin-top:.75rem}.section-title{font-size:.78rem;color:var(--muted);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.04em}
-    .section ul{margin:.2rem 0 0;padding-left:1.1rem}.section li{margin:.2rem 0;overflow-wrap:anywhere}
-    .tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.8rem}
-    .tag{font-size:.75rem;color:var(--muted);background:rgba(124,140,255,.08);padding:.2rem .5rem;border-radius:999px;border:1px solid rgba(124,140,255,.12)}
-    @media (max-width:720px){.clip-top{flex-direction:column}.clip-actions{justify-content:flex-start;width:100%}.clip-actions .btn{flex:1 1 auto}}
-    @media (prefers-reduced-motion:reduce){.clip-card,.rule-card,.empty{transition:none}}
+    .clip-title{font-size:1rem;font-weight:650;line-height:1.4;letter-spacing:-.01em;overflow-wrap:anywhere}
+    .clip-meta{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center}
+    .meta-date{font-size:.72rem;color:var(--muted)}
+    .clip-link{font-size:.72rem;color:var(--primary);text-decoration:none;font-weight:550}
+    .clip-link:hover{text-decoration:underline}
+    .clip-actions{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+    .btn-xs{padding:.35rem .6rem;min-height:30px;font-size:.72rem;border-radius:8px}
+    .clip-summary{margin:.85rem 0 0;font-size:.9rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text-soft)}
+    .section{margin-top:.85rem}.section-title{font-size:.7rem;color:var(--muted);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+    .section ul{margin:0;padding-left:1.1rem}.section li{margin:.25rem 0;font-size:.875rem;color:var(--text-soft);overflow-wrap:anywhere}
+    .tags{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.85rem}
+    .tag{font-size:.7rem;color:var(--muted);background:rgba(139,124,255,.06);padding:.2rem .55rem;border-radius:999px;border:1px solid rgba(139,124,255,.1)}
+    .badge-openai{background:rgba(139,124,255,.14);border-color:rgba(139,124,255,.2);color:#c4beff}
+    .badge-gemini{background:rgba(94,226,194,.1);border-color:rgba(94,226,194,.2);color:#8eecd4}
+    .badge-neutral{background:rgba(255,255,255,.05);border-color:var(--border);color:var(--muted)}
+    [data-theme="light"] .badge-openai{color:#5b4fd6}
+    [data-theme="light"] .badge-gemini{color:#088a68}
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1rem;text-align:center;border:1px dashed var(--border);border-radius:16px;background:rgba(255,255,255,.01)}
+    .empty-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--primary-soft);color:var(--primary);margin-bottom:1rem}
+    .empty-title{font-weight:600;font-size:.95rem;margin-bottom:.25rem}
+    .rule-top{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start}
+    .rule-name{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rule-url{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem;font-size:.75rem}
+    .status-dot-sm{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:.35rem}
+    .status-dot-sm.on{background:var(--primary-2);box-shadow:0 0 0 3px rgba(94,226,194,.15)}
+    .status-dot-sm.off{background:var(--muted-2);box-shadow:0 0 0 3px rgba(145,152,179,.1)}
+    .rule-meta{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem}
+    .rule-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--border)}
+    @media (max-width:720px){.clip-top{flex-direction:column;gap:.75rem}.clip-actions{justify-content:flex-start;width:100%}}
   `;
   document.head.appendChild(style);
 }

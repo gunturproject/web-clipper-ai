@@ -31,7 +31,7 @@ async function loadSecrets() {
   try {
     const data = await req('/api/admin/secrets');
     const items = data.items || [];
-    if (!items.length) { list.innerHTML = '<div class="muted small">Belum ada secret.</div>'; return; }
+    if (!items.length) { list.innerHTML = '<div class="empty-state">Belum ada secret tersimpan.</div>'; return; }
     list.innerHTML = items.map((it: any) => `
       <div class="rule-card reveal fx-border">
         <div style="display:flex;justify-content:space-between;gap:.75rem;align-items:start;">
@@ -43,7 +43,7 @@ async function loadSecrets() {
           <button class="btn btn-danger" data-del="${esc(it.id)}">Hapus</button>
         </div>
       </div>`).join('');
-  } catch (e: any) { setMsg(e.message || 'Gagal memuat secrets'); list.innerHTML = '<div class="muted small">Gagal memuat.</div>'; }
+  } catch (e: any) { setMsg(e.message || 'Gagal memuat secrets'); list.innerHTML = '<div class="empty-state">Gagal memuat data.</div>'; }
 }
 
 function bind() {
@@ -76,7 +76,15 @@ function bind() {
 
 function injectStyles() {
   const style = document.createElement('style');
-  style.textContent = `.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.03);border-radius:14px;padding:1rem}`;
+  style.textContent = `
+    .secret-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.1rem;transition:border-color .2s var(--ease),background .2s var(--ease)}
+    .secret-card:hover{border-color:var(--border-strong);background:rgba(255,255,255,.04)}
+    [data-theme="light"] .secret-card{background:rgba(255,255,255,.65)}
+    .secret-top{display:flex;justify-content:space-between;gap:.75rem;align-items:flex-start}
+    .secret-name{font-weight:650;font-size:.92rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+    .secret-meta{font-size:.75rem;color:var(--muted);margin-top:.35rem;line-height:1.6;overflow-wrap:anywhere}
+    .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2.5rem 1rem;text-align:center;border:1px dashed var(--border);border-radius:16px;color:var(--muted);font-size:.875rem}
+  `;
   document.head.appendChild(style);
 }
 
