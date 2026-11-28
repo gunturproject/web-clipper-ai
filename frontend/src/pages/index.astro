@@ -1,0 +1,164 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="ClipperAI - AI Web Clipper">
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <header class="container header">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div>
+        <div class="brand-name">ClipperAI</div>
+        <div class="muted brand-sub">Web clipper cerdas • OpenAI + Gemini • Rust-secured API</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="themeBtn" class="btn" title="Ganti tema">Tema</button>
+      <button id="settingsBtn" class="btn">API Key App</button>
+    </div>
+  </header>
+
+  <main class="container main-grid">
+    <section class="glass panel compose fade-in">
+      <div class="panel-head">
+        <div>
+          <h1>Simpan, ringkas, dan otomasi klip web</h1>
+          <p class="muted">Tempel URL atau teks. AI akan merangkum, mengekstrak poin penting, tag, dan action items.</p>
+        </div>
+        <div id="healthBadge" class="badge">Memeriksa API...</div>
+      </div>
+
+      <form id="clipForm" class="grid" style="gap:.85rem;">
+        <div class="two-col">
+          <label class="field">
+            <span>URL (opsional)</span>
+            <input id="url" class="input" type="url" placeholder="https://contoh.com/artikel" />
+          </label>
+          <label class="field">
+            <span>Judul (opsional)</span>
+            <input id="title" class="input" type="text" placeholder="Judul clip" maxlength="180" />
+          </label>
+        </div>
+        <label class="field">
+          <span>Konten / catatan</span>
+          <textarea id="content" class="textarea" placeholder="Tempel teks, highlight, atau catatan. Jika URL diisi dan konten kosong, backend akan mencoba mengambil konten halaman."></textarea>
+        </label>
+        <div class="three-col">
+          <label class="field">
+            <span>Provider AI</span>
+            <select id="provider" class="select">
+              <option value="">Auto (tersedia)</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Gemini</option>
+            </select>
+          </label>
+          <label class="field toggle-field">
+            <span>Ringkas otomatis</span>
+            <div class="toggle-row"><input id="autoSummarize" type="checkbox" checked /> <small class="muted">Gunakan AI saat menyimpan</small></div>
+          </label>
+          <div class="field" style="justify-content:end;">
+            <button class="btn btn-primary" type="submit" id="saveBtn">Simpan Clip</button>
+          </div>
+        </div>
+        <div id="formMsg" class="msg muted"></div>
+      </form>
+    </section>
+
+    <aside class="glass panel side fade-in">
+      <div class="panel-head"><h2>Auto Clipper</h2><span class="muted small">Rules</span></div>
+      <form id="ruleForm" class="grid" style="gap:.65rem;">
+        <input id="ruleName" class="input" placeholder="Nama rule" required maxlength="80" />
+        <input id="ruleUrl" class="input" type="url" placeholder="https://site.com/feed-or-page" required />
+        <input id="ruleKeywords" class="input" placeholder="keyword1, keyword2" />
+        <div class="two-col">
+          <select id="ruleProvider" class="select">
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <input id="ruleInterval" class="input" type="number" min="5" max="1440" value="60" />
+        </div>
+        <button class="btn" type="submit">Tambah Rule</button>
+      </form>
+      <div id="rulesList" class="rules-list"></div>
+    </aside>
+
+    <section class="glass panel clips fade-in">
+      <div class="panel-head clips-head">
+        <div>
+          <h2>Clips</h2>
+          <p class="muted small" id="clipsMeta">0 clip</p>
+        </div>
+        <div class="filters">
+          <input id="search" class="input" placeholder="Cari judul, isi, tag..." />
+          <select id="filterProvider" class="select">
+            <option value="">Semua provider</option>
+            <option value="openai">OpenAI</option>
+            <option value="gemini">Gemini</option>
+          </select>
+        </div>
+      </div>
+      <div id="clipsList" class="clips-list"></div>
+    </section>
+  </main>
+
+  <dialog id="settingsDialog" class="settings-dialog glass">
+    <form method="dialog" class="grid" style="gap:.8rem; min-width:min(92vw,460px);">
+      <h3>Pengaturan Aplikasi</h3>
+      <p class="muted small">Jika backend memakai <code>APP_API_KEY</code>, masukkan key di sini. Disimpan di localStorage browser.</p>
+      <input id="appKeyInput" class="input" placeholder="X-API-Key" />
+      <div style="display:flex; gap:.5rem; justify-content:flex-end;">
+        <button class="btn" value="cancel">Batal</button>
+        <button id="saveKeyBtn" class="btn btn-primary" value="default">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    import '../scripts/app.ts';
+  </script>
+</Base>
+
+<style>
+  .bg-orb { position: fixed; border-radius: 50%; filter: blur(40px); pointer-events: none; z-index: -1; }
+  .orb-a { width: 280px; height: 280px; top: -60px; left: -40px; background: rgba(124,140,255,.22); }
+  .orb-b { width: 320px; height: 320px; right: -80px; top: 140px; background: rgba(93,225,193,.16); }
+  .header { display:flex; align-items:center; justify-content:space-between; padding: 1.2rem 0; gap:1rem; }
+  .brand { display:flex; align-items:center; gap:.8rem; }
+  .logo { width:42px; height:42px; border-radius:14px; display:grid; place-items:center; font-weight:800; color:white; background:linear-gradient(135deg,var(--primary),#63a3ff); box-shadow:0 10px 30px rgba(124,140,255,.35); }
+  .brand-name { font-weight:800; font-size:1.2rem; letter-spacing:-.02em; }
+  .brand-sub { font-size:.85rem; }
+  .header-actions { display:flex; gap:.6rem; }
+  .main-grid { display:grid; grid-template-columns: 1.7fr 1fr; gap:1rem; padding-bottom: 2rem; }
+  .panel { border-radius: var(--radius); padding: 1.2rem; }
+  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1rem; }
+  h1 { margin:0; font-size: clamp(1.4rem, 3.2vw, 2.2rem); line-height:1.15; letter-spacing:-.03em; }
+  h2, h3 { margin:0; letter-spacing:-.02em; }
+  p { margin:.35rem 0 0; }
+  .compose { grid-column: 1; }
+  .side { grid-column: 2; grid-row: span 2; align-self:start; }
+  .clips { grid-column: 1; }
+  .two-col, .three-col { display:grid; gap:.75rem; }
+  .two-col { grid-template-columns: 1fr 1fr; }
+  .three-col { grid-template-columns: 1fr 1fr auto; align-items:end; }
+  .field { display:flex; flex-direction:column; gap:.35rem; font-size:.9rem; }
+  .field > span { color: var(--muted); font-size:.8rem; }
+  .toggle-row { display:flex; gap:.6rem; align-items:center; min-height:46px; padding:0 .2rem; }
+  .msg { min-height: 1.2em; font-size: .9rem; }
+  .rules-list { margin-top:1rem; display:grid; gap:.7rem; max-height: 60vh; overflow:auto; padding-right:.2rem; }
+  .clips-head { align-items:end; }
+  .filters { display:grid; grid-template-columns: 1fr 180px; gap:.6rem; width:min(520px,100%); }
+  .clips-list { display:grid; gap:.9rem; }
+  .small { font-size:.85rem; }
+  .settings-dialog { border:none; border-radius: 16px; color: var(--text); padding: 1.2rem; }
+  .settings-dialog::backdrop { background: rgba(0,0,0,.45); backdrop-filter: blur(3px); }
+  @media (max-width: 980px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .compose, .side, .clips { grid-column: auto; grid-row: auto; }
+    .side { order: 3; }
+  }
+  @media (max-width: 720px) {
+    .two-col, .three-col, .filters { grid-template-columns: 1fr; }
+    .header { flex-direction:column; align-items:stretch; }
+    .header-actions { justify-content:flex-end; }
+  }
+</style>
