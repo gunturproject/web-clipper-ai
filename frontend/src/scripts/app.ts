@@ -247,7 +247,7 @@ function bindEvents() {
 function injectStyles() {
   const style = document.createElement('style');
   style.textContent = `
-    .clip-card,.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.15rem}
+    .clip-card,.rule-card{border:1px solid var(--border);background:rgba(255,255,255,.025);border-radius:16px;padding:1.1rem}
     .clip-card:hover,.rule-card:hover{border-color:var(--border-strong)}
     [data-theme="light"] .clip-card,[data-theme="light"] .rule-card{background:rgba(255,255,255,.65)}
     .clip-top{display:flex;gap:1rem;justify-content:space-between;align-items:flex-start}
@@ -279,7 +279,7 @@ function injectStyles() {
     .status-dot-sm.off{background:var(--muted-2);box-shadow:0 0 0 3px rgba(145,152,179,.1)}
     .rule-meta{display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem}
     .rule-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.7rem;padding-top:.7rem;border-top:1px solid var(--border)}
-    @media (max-width:720px){.clip-top{flex-direction:column;gap:.75rem}.clip-actions{justify-content:flex-start;width:100%}}
+    @media (max-width:720px){.clip-card,.rule-card{padding:1rem;border-radius:14px}.clip-top{flex-direction:column;gap:.7rem}.clip-actions{justify-content:flex-start;width:100%}.clip-actions .btn{flex:1}.clip-actions .btn-danger{flex:0 0 auto}}
   `;
   document.head.appendChild(style);
 }

@@ -7,8 +7,8 @@ import Base from '../layouts/Base.astro';
   <main class="container admin-shell">
     <nav class="topnav reveal">
       <div class="brand">
-        <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l-6.5 6.5a3.5 3.5 0 1 0 5 5L20 12"/><path d="M9 17l6.5-6.5a3.5 3.5 0 1 0-5-5L4 12"/></svg></div>
-        <span class="brand-name">Clipper<span style="color:var(--primary)">AI</span></span>
+        <div class="logo-mark" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 7l-6.5 6.5a3.5 3.5 0 1 0 5 5L20 12"/><path d="M9 17l6.5-6.5a3.5 3.5 0 1 0-5-5L4 12"/></svg></div>
+        <span class="brand-name">Clipper<span class="brand-accent">AI</span></span>
         <span class="badge">Admin</span>
       </div>
       <a class="btn btn-ghost" href="/">
@@ -56,19 +56,27 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style>
-  .admin-shell { padding: 1.25rem 0 2.5rem; display:grid; gap:1rem; }
-  .topnav { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding: .5rem 0 .5rem; }
-  .brand { display:flex; align-items:center; gap:.6rem; font-weight:700; font-size:1.1rem; letter-spacing:-.02em; }
-  .logo-mark { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; color:white; background: linear-gradient(135deg, var(--primary), #6f93ff); box-shadow: 0 8px 24px rgba(139,124,255,.35); }
+  .admin-shell { padding: .75rem 0 2.5rem; display:grid; gap:1rem; }
+  .topnav { display:flex; align-items:center; justify-content:space-between; gap:.75rem; padding: .35rem 0 .25rem; }
+  .brand { display:flex; align-items:center; gap:.55rem; font-weight:750; font-size:1.05rem; letter-spacing:-.02em; line-height:1; min-width:0; }
+  .logo-mark { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; color:white; flex-shrink:0; background: linear-gradient(135deg, var(--primary), #6f93ff); box-shadow: 0 8px 24px rgba(139,124,255,.3); }
+  .brand-name { line-height:1; display:inline-flex; align-items:center; }
+  .brand-accent { color: var(--primary); }
   .eyebrow { font-size:.72rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--primary); margin:0 0 .5rem; }
-  .panel { padding:1.5rem; border-radius: var(--radius); }
-  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1.25rem; }
-  h1 { margin:0; font-size: clamp(1.6rem,3.2vw,2.2rem); letter-spacing:-.03em; line-height:1.15; }
-  h2 { margin:0; font-size:1.05rem; letter-spacing:-.02em; }
+  .panel { padding:1.35rem; border-radius: var(--radius); min-width:0; }
+  .panel-head { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; margin-bottom:1.15rem; }
+  h1 { margin:0; font-size: clamp(1.55rem,4.5vw,2.2rem); letter-spacing:-.03em; line-height:1.12; text-wrap:balance; }
+  h2 { margin:0; font-size:1.02rem; letter-spacing:-.02em; line-height:1.25; }
   p { margin:.35rem 0 0; }
   .login-form { display:grid; gap:.85rem; max-width:520px; }
   .field { display:flex; flex-direction:column; gap:.4rem; }
-  .field span { font-size:.78rem; font-weight:550; color: var(--muted); }
+  .field span { font-size:.77rem; font-weight:550; color: var(--muted); }
   .form-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
-  @media (max-width:720px){ .panel-head{flex-direction:column; align-items:stretch;} .panel{padding:1.15rem;} .topnav{flex-wrap:wrap;} }
+  @media (max-width:720px){
+    .topnav { flex-wrap:wrap; padding-top:.2rem; }
+    .panel-head{flex-direction:column; align-items:stretch;}
+    .panel{padding:1rem; border-radius:16px;}
+    .form-actions .btn { flex:1; }
+  }
+  @media (max-width:480px){ .brand .badge { display:none; } }
 </style>
