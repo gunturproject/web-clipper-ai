@@ -170,10 +170,10 @@ html[data-burst="1"] .input, html[data-burst="1"] .textarea, html[data-burst="1"
 [data-theme="light"] ::-webkit-scrollbar-thumb { background: rgba(0,0,0,.12); }
 
 /* FX layer - kept, tuned */
-.aurora { position: fixed; inset: -20%; z-index: 0; pointer-events:none; filter: blur(50px) saturate(115%);
-  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.16), rgba(94,226,194,.09), rgba(255,114,143,.05), rgba(139,124,255,.16));
-  transform: translateZ(0); animation: auroraSpin 48s linear infinite; will-change: transform; }
-@keyframes auroraSpin { from { transform: rotate(0deg) scale(1.1); } to { transform: rotate(360deg) scale(1.1); } }
+.aurora { position: fixed; inset: -25%; z-index: 0; pointer-events:none; filter: blur(56px) saturate(120%);
+  background: conic-gradient(from 180deg at 50% 50%, rgba(139,124,255,.22), rgba(94,226,194,.12), rgba(255,114,143,.08), rgba(139,124,255,.22));
+  transform: translate3d(0,0,0) rotate(0deg) scale(1.1); animation: auroraSpin 28s linear infinite; will-change: transform; }
+@keyframes auroraSpin { from { transform: translate3d(0,0,0) rotate(0deg) scale(1.1); } to { transform: translate3d(0,0,0) rotate(360deg) scale(1.1); } }
 .grid-mesh { position: fixed; inset:0; z-index: 1; pointer-events:none; opacity:.22;
   background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size: 48px 48px; mask-image: radial-gradient(ellipse 65% 45% at 50% 15%, #000 30%, transparent 100%); }
@@ -214,5 +214,5 @@ html[data-burst="1"] .fx-particles, html[data-perf="low"] .fx-particles { opacit
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .js .reveal, .js .reveal.is-visible { opacity: 1 !important; transform: none !important; }
-  .aurora, .btn-ripple { animation: none !important; }
+  .aurora { animation-duration: 120s !important; } .btn-ripple { animation: none !important; }
 }
