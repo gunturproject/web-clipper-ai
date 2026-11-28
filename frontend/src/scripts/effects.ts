@@ -154,7 +154,7 @@ function setupParticles() {
     raf = requestAnimationFrame(draw);
   };
   resize(); seed(); draw();
-  let rt: number | null = null; window.addEventListener('resize', () => { if(rt) clearTimeout(rt); rt=window.setTimeout(()=>{ resize(); seed(); }, 120); }, { passive: true });
+  let rt: number | null = null; let lastW=window.innerWidth; window.addEventListener('resize', () => { if(rt) clearTimeout(rt); rt=window.setTimeout(()=>{ const nw=window.innerWidth; if(Math.abs(nw-lastW)<40 && window.innerHeight!==h){ h=window.innerHeight; c.height=Math.floor(h*dpr); c.style.height=h+'px'; ctx.setTransform(dpr,0,0,dpr,0,0); return; } lastW=nw; resize(); seed(); }, 150); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !raf) raf = requestAnimationFrame(draw); });
 }
 

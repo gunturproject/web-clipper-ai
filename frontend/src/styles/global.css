@@ -67,7 +67,8 @@ button, input, textarea, select { font: inherit; }
 }
 .btn:hover { transform: translateY(-1px); background: var(--surface-2); }
 .btn:active { transform: translateY(0); }
-.btn:focus-visible, .input:focus-visible, .textarea:focus-visible, .select:focus-visible { outline: 2px solid rgba(124,140,255,.7); outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid rgba(124,140,255,.7); outline-offset: -2px; }
+.input:focus-visible, .textarea:focus-visible, .select:focus-visible { outline: 2px solid rgba(124,140,255,.7); outline-offset: 2px; }
 .btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
 .btn-primary {
   background: linear-gradient(135deg, var(--primary), #6aa4ff);
