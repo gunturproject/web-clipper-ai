@@ -119,7 +119,7 @@ import Base from '../layouts/Base.astro';
 </Base>
 
 <style>
-  .bg-orb { position: fixed; border-radius: 50%; filter: blur(40px); pointer-events: none; z-index: -1; will-change: transform; }
+  .bg-orb { position: fixed; border-radius: 50%; filter: blur(40px); pointer-events: none; z-index: -1; transform: translate3d(0,0,0); contain: strict; }
   .orb-a { width: 280px; height: 280px; top: -60px; left: -40px; background: rgba(124,140,255,.22); }
   .orb-b { width: 320px; height: 320px; right: -80px; top: 140px; background: rgba(93,225,193,.16); }
   .header { display:flex; align-items:center; justify-content:space-between; padding: 1.2rem 0; gap:1rem; }
@@ -168,6 +168,7 @@ import Base from '../layouts/Base.astro';
     .two-col, .three-col, .filters { grid-template-columns: 1fr; }
     .three-col .field:last-child .btn { width: 100%; }
     .clips-head .filters { width: 100%; }
+    .bg-orb { filter: blur(28px); opacity: .75; }
   }
   @media (max-width: 420px) {
     .brand-sub { font-size: .8rem; }

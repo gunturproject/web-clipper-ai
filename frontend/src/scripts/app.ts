@@ -1,5 +1,6 @@
 import { api } from '../lib/api';
 import type { AIProvider, AutoRule, Clip } from '../lib/types';
+import { initEngine } from './engine';
 import { initClientHardening } from './security';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -46,7 +47,7 @@ function renderClips() {
     return;
   }
   clipsList.innerHTML = filtered.map((c) => `
-    <article class="clip-card fade-in" data-id="${esc(c.id)}">
+    <article class="clip-card reveal" data-id="${esc(c.id)}">
       <div class="clip-top">
         <div style="min-width:0">
           <div class="clip-title">${esc(c.title || 'Untitled clip')}</div>
@@ -78,7 +79,7 @@ function renderRules() {
     return;
   }
   rulesList.innerHTML = rules.map((r) => `
-    <div class="rule-card" data-rule-id="${esc(r.id)}">
+    <div class="rule-card reveal" data-rule-id="${esc(r.id)}">
       <div style="display:flex;justify-content:space-between;gap:.5rem;align-items:start;">
         <div style="min-width:0">
           <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.name)}</div>
@@ -226,6 +227,7 @@ function injectStyles() {
 
 async function boot() {
   injectStyles();
+  initEngine();
   initClientHardening();
   bindEvents();
   await loadHealth();
